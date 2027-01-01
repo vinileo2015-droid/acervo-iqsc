@@ -50,7 +50,7 @@ function md(t) {
     if (/^\$\$/.test(l)) { h += katex.renderToString(l.replace(/^\$\$|\$\$$/g, ""), { displayMode: true, throwOnError: false, strict: false }); i++; continue; }
     if (/^\|/.test(l)) {
       const R = []; while (i < L.length && /^\|/.test(L[i])) R.push(L[i++]);
-      const cel = r => r.replace(/^\||\|\s*$/g, "").split(/\s\|\s/).map(c => linha(c.trim()));
+      const cel = r => r.replace(/^\||\|\s*$/g, "").replace(/(\s)\|(?=\s)/g, "$1\u0001").split("\u0001").map(c => linha(c.trim()));
       const corpo = R.filter(r => !/^\|[\s:|-]+$/.test(r));
       h += `<div class="tab"><table><thead><tr>${cel(corpo[0]).map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${corpo.slice(1).map(r => `<tr>${cel(r).map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; continue;
     }

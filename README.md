@@ -11,7 +11,7 @@ Material de estudo independente, sem vínculo com a USP. As questões e os gabar
 | Química Analítica | 47 | completo (1.1 a 1.5) |
 | Química Inorgânica | 39 | completo (2.1 a 2.5) |
 | Química Orgânica | 47 | completo (3.1 a 3.4) |
-| Bioquímica | em preparação | em preparação |
+| Bioquímica | 47 | completo (4.1 a 4.5) |
 | Físico-Química | 55 | completo (5.1 a 5.3) |
 
 Provas usadas: 2021/1 (A), 2022/1 (V), 2024/1 (A), 2025/1 e 2026/2.

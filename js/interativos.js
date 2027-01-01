@@ -12,6 +12,7 @@ function caixa(el, titulo, dica) {
 const escolha = (nome, rot, ops, sel) => { const id = "i" + (++n); return `<label for="${id}">${rot}<select id="${id}" name="${nome}">${ops.map(([v, t]) => `<option value="${v}" ${v === sel ? "selected" : ""}>${t}</option>`).join("")}</select></label>`; };
 const arco = (q, r, x, y) => [x + r * Math.sin(q), y - r * Math.cos(q)];
 const T = (x, y, t, o) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${(o && o.a) || "middle"}" font-size="${(o && o.z) || 14}" font-weight="${(o && o.w) || 400}" fill="${(o && o.c) || "currentColor"}">${t}</text>`;
+const HALO = `<text stroke="var(--papel)" stroke-width="4" paint-order="stroke" stroke-linejoin="round"`;
 const SB = "₀₁₂₃₄₅₆₇₈₉", fs = s => s.replace(/~(\d+)~/g, (_, d) => [...d].map(k => SB[k]).join(""));
 
 /* ---------- 3.1: moléculas em 3D ---------- */
@@ -381,5 +382,98 @@ function campo(el) {
   r.oninput = d; c.addEventListener("click", ev => { const b = ev.target.closest("[data-g]"); if (b) { g = b.dataset.g; d(); } }); d();
 }
 
-return { orbitais, newman, cadeira, decide, anel, pka, gibbs, diatomicas, consecutivas, titula, kps, cromato, celula, grupo, campo };
+/* ---------- 4.1: carga líquida de um aminoácido ---------- */
+function cargaph(el) {
+  const c = caixa(el, "Carga contra pH", "Escolha o aminoácido e arraste o pH. Os grupos perdem H⁺ na ordem dos pKa.");
+  // [nome, pKa do α-COOH, pKa do α-NH3+, [pKa de R, ácido?, forma protonada, forma desprotonada]]
+  const A = { gly: ["Glicina", 2.34, 9.60], ala: ["Alanina", 2.34, 9.69], asp: ["Aspartato", 1.88, 9.60, [3.65, 1, "CH₂–COOH", "CH₂–COO⁻"]], glu: ["Glutamato", 2.19, 9.67, [4.25, 1, "(CH₂)₂–COOH", "(CH₂)₂–COO⁻"]], his: ["Histidina", 1.82, 9.17, [6.00, 0, "CH₂–imidazólio⁺", "CH₂–imidazol"]], cys: ["Cisteína", 1.96, 10.28, [8.18, 1, "CH₂–SH", "CH₂–S⁻"]], tyr: ["Tirosina", 2.20, 9.11, [10.07, 1, "CH₂–C₆H₄–OH", "CH₂–C₆H₄–O⁻"]], lys: ["Lisina", 2.18, 8.95, [10.53, 0, "(CH₂)₄–NH₃⁺", "(CH₂)₄–NH₂"]], arg: ["Arginina", 2.17, 9.04, [12.48, 0, "(CH₂)₃–guanidínio⁺", "(CH₂)₃–guanidina"]] };
+  c.innerHTML = `<div class="i-duas"><svg viewBox="0 0 420 270" class="i-svg" role="img" aria-label="Carga líquida contra pH"></svg><div>${escolha("a", "Aminoácido", Object.entries(A).map(([k, v]) => [k, v[0]]), "glu")}${faixa("p", "pH:", 0, 14, .1, 7)}<svg viewBox="0 0 300 150" class="i-svg" data-m role="img" aria-label="Forma predominante do aminoácido"></svg></div></div><p class="i-res" aria-live="polite"></p>`;
+  const q = n => c.querySelector(`[name=${n}]`), dep = (p, k) => 1 / (1 + Math.pow(10, k - p));
+  const carga = (a, p) => -dep(p, a[1]) + 1 - dep(p, a[2]) + (a[3] ? (a[3][1] ? 0 : 1) - dep(p, a[3][0]) : 0);
+  function d() {
+    const a = A[q("a").value], p = +q("p").value, z = carga(a, p), R = a[3], K = [a[1], a[2], ...(R ? [R[0]] : [])].sort((x, y) => x - y);
+    const par = !R ? [K[0], K[1]] : R[1] ? [K[0], K[1]] : [K[1], K[2]], pI = (par[0] + par[1]) / 2;
+    const e = eixos({ w: 420, h: 270, x: [0, 14], y: [-2.2, 2.2], tx: [0, 2, 4, 6, 8, 10, 12, 14], ty: [-2, -1, 0, 1, 2], fy: v => v > 0 ? "+" + v : String(v).replace("-", "–"), nx: "pH", ny: "Carga líquida" });
+    c.querySelector("[data-o=p]").textContent = num(p, 1);
+    c.querySelector("svg").innerHTML = `<rect x="${e.L}" y="${e.TP}" width="${e.X(pI) - e.L}" height="${e.Y(0) - e.TP}" fill="var(--caneta)" opacity=".1"/><rect x="${e.X(pI)}" y="${e.Y(0)}" width="${e.R - e.X(pI)}" height="${e.B - e.Y(0)}" fill="var(--errado)" opacity=".1"/>${e.m}<path d="M${e.L} ${e.Y(0)}H${e.R}" stroke="currentColor" stroke-dasharray="5 4"/>` + K.map(k => `<path d="M${e.X(k)} ${e.B}v-9" stroke="var(--area)" stroke-width="3"/>`).join("") + e.curva(x => carga(a, x), "var(--area)", 280) + `<path d="M${e.X(pI)} ${e.TP + 16}V${e.Y(0)}" stroke="currentColor" stroke-dasharray="2 3"/>${T(e.X(pI), e.TP + 11, "pI " + num(pI, 2), { w: 700, z: 13 })}<circle cx="${e.X(p)}" cy="${e.Y(z)}" r="7" fill="var(--caneta)"/>`;
+    const co = dep(p, a[1]) > .5, nh = dep(p, a[2]) < .5, r = R && dep(p, R[0]) > .5, neg = "var(--errado)", pos = "var(--caneta)";
+    c.querySelector("[data-m]").innerHTML = `<path d="M92 56H134M166 56H208M150 70V96" stroke="currentColor" stroke-width="2"/>${T(150, 61, "CH", { z: 16 })}${T(88, 61, nh ? "⁺H₃N" : "H₂N", { a: "end", z: 16, w: 700, c: nh ? pos : "currentColor" })}${T(212, 61, co ? "COO⁻" : "COOH", { a: "start", z: 16, w: 700, c: co ? neg : "currentColor" })}${T(150, 114, !R ? (q("a").value === "gly" ? "H" : "CH₃") : r ? R[3] : R[2], { z: 15, w: 700, c: !R ? "currentColor" : r ? (R[1] ? neg : "currentColor") : R[1] ? "currentColor" : pos })}`;
+    const fz = Math.abs(z) < .05 ? "praticamente zero" : sinal(z, 1), perto = K.find(k => Math.abs(k - p) < .06);
+    c.querySelector(".i-res").innerHTML = `<b>Carga líquida ${fz}.</b> ${Math.abs(z) < .05 ? "É a região do pI: não migra no campo elétrico." : z > 0 ? "Migra para o polo negativo (cátodo)." : "Migra para o polo positivo (ânodo)."}${perto ? ` Aqui pH = pK<sub>a</sub>: metade de cada forma, tampão máximo.` : ""}<br>pI = (${num(par[0], 2)} + ${num(par[1], 2)})/2 = <b>${num(pI, 2)}</b>, ${!R ? "a média dos dois pK<sub>a</sub>" : R[1] ? "a média dos dois pK<sub>a</sub> menores, porque R é ácido" : "a média dos dois pK<sub>a</sub> maiores, porque R é básico"}.`;
+  }
+  c.addEventListener("input", d); c.addEventListener("change", d); d();
+}
+
+/* ---------- 4.2: Michaelis-Menten e inibição ---------- */
+function enzima(el) {
+  const c = caixa(el, "O que cada inibidor faz com a curva", "Compare as duas formas do gráfico. A linha cinza é a enzima sem inibidor.");
+  const I = { sem: ["Sem inibidor", 0, 0, "Mude K<sub>M</sub> e veja: quanto menor, mais cedo a curva sobe. V<sub>max</sub> não muda."], comp: ["Competitivo", 1, 0, "Disputa o sítio ativo. Muito substrato vence o inibidor, por isso V<sub>max</sub> não muda. As retas cruzam <b>no eixo y</b>."], inc: ["Incompetitivo", 0, 1, "Só se liga a ES. Diminui K<sub>M</sub> e V<sub>max</sub> na mesma proporção. As retas ficam <b>paralelas</b>."], nao: ["Não competitivo", 1, 1, "Liga-se igualmente a E e a ES. É como ter menos enzima: cai V<sub>max</sub>, K<sub>M</sub> fica igual. As retas cruzam <b>no eixo x</b>."], mis: ["Misto", 1, 1 / 3, "Liga-se a E e a ES com afinidades diferentes (aqui K<sub>i</sub>' = 3 K<sub>i</sub>). As retas cruzam <b>fora dos eixos</b>."] };
+  c.innerHTML = `<div class="i-bts" role="group" aria-label="Tipo de inibidor">${Object.entries(I).map(([k, v]) => `<button class="bt mini" data-i="${k}">${v[0]}</button>`).join("")}</div><div class="i-duas" style="align-items:start"><svg viewBox="0 0 420 270" class="i-svg" data-g="1" role="img" aria-label="Velocidade contra concentração de substrato"></svg><svg viewBox="0 0 420 270" class="i-svg" data-g="2" role="img" aria-label="Gráfico de Lineweaver-Burk"></svg></div><div class="i-duas" style="align-items:start">${faixa("k", "K<sub>M</sub> (mmol/L):", 1, 5, .5, 2)}${faixa("x", "[I]/K<sub>i</sub>:", 0, 4, .5, 2)}</div><p class="i-res" aria-live="polite"></p>`;
+  const q = n => c.querySelector(`[name=${n}]`); let t = "comp";
+  function d() {
+    const s = I[t], K = +q("k").value, x = +q("x").value, al = 1 + s[1] * x, a2 = 1 + s[2] * x, Ka = K * al / a2, Va = 100 / a2, cz = "var(--tinta2, #6b7488)";
+    c.querySelector("[data-o=k]").textContent = num(K, 1); c.querySelector("[data-o=x]").textContent = t === "sem" ? "0 (sem inibidor)" : num(x, 1);
+    c.querySelectorAll("[data-i]").forEach(b => b.setAttribute("aria-pressed", b.dataset.i === t));
+    const e = eixos({ w: 420, h: 270, x: [0, 30], y: [0, 110], tx: [0, 10, 20, 30], ty: [0, 50, 100], nx: "[S] (mmol/L)", ny: "v (% de Vmax)" }), ig = t === "sem" || x === 0;
+    c.querySelector("[data-g='1']").innerHTML = e.m + `<path d="M${e.L} ${e.Y(Va)}H${e.R}" stroke="var(--area)" stroke-dasharray="5 4" opacity=".8"/>` + (ig ? "" : e.curva(S => 100 * S / (K + S), "#98a2b8")) + e.curva(S => Va * S / (Ka + S), "var(--area)") + (Ka <= 30 ? `<path d="M${e.X(Ka)} ${e.B}V${e.Y(Va / 2)}H${e.L}" fill="none" stroke="var(--caneta)" stroke-dasharray="3 3" stroke-width="2"/><circle cx="${e.X(Ka)}" cy="${e.Y(Va / 2)}" r="6" fill="var(--caneta)"/>${T(e.X(Ka) + 10, e.Y(Va / 2) + 18, "KM " + (ig ? "" : "aparente ") + "= " + num(Ka, 1), { a: "start", z: 13, w: 700, c: "var(--caneta)" })}` : "") + T(e.R - 4, e.Y(Va) - 6, "Vmax" + (ig ? "" : " aparente"), { a: "end", z: 12 });
+    const g = eixos({ w: 420, h: 270, x: [-1.15, 1.15], y: [0, 6], tx: [-1, -.5, 0, .5, 1], fx: v => String(v).replace(".", ",").replace("-", "–"), ty: [], nx: "1/[S]", ny: "", l: 20 }), y = (k, v) => z => 100 * (1 + k * z) / v, reta = (k, v, cor) => { const f = y(k, v), z0 = -1 / k, z1 = Math.min(1.15, (6 * v / 100 - 1) / k); return `<path d="M${g.X(Math.max(-1.15, z0))} ${g.Y(Math.max(0, f(Math.max(-1.15, z0))))}L${g.X(z1)} ${g.Y(f(z1))}" stroke="${cor}" stroke-width="3" fill="none" stroke-linecap="round"/>`; };
+    c.querySelector("[data-g='2']").innerHTML = g.m.replace(/M20 14V/, "M" + g.X(0) + " 14V").replace(new RegExp("H" + g.R), `M${g.L} ${g.B}H${g.R}`) + T(g.X(0) - 8, 26, "1/v", { a: "end", z: 13 }) + (ig ? "" : reta(K, 100, "#98a2b8")) + reta(Ka, Va, "var(--area)") + `<circle cx="${g.X(0)}" cy="${g.Y(100 / Va)}" r="5" fill="var(--caneta)"/>${T(g.X(0) + 10, g.Y(100 / Va) + 15, "1/Vmax", { a: "start", z: 13, w: 700, c: "var(--caneta)" }).replace("<text", HALO)}<circle cx="${g.X(-1 / Ka)}" cy="${g.B}" r="5" fill="var(--caneta)"/>${T(g.X(-1 / Ka) - 4, g.B - 10, "–1/KM", { a: "end", z: 13, w: 700, c: "var(--caneta)" }).replace("<text", HALO)}`;
+    const se = (v, r) => Math.abs(v - r) < 1e-6 ? "igual" : v > r ? "aumenta" : "diminui";
+    c.querySelector(".i-res").innerHTML = `<b>K<sub>M</sub> ${ig ? "" : "aparente "}= ${num(Ka, 1)} mmol/L${ig ? "" : ` (${se(Ka, K)})`}. V<sub>max</sub> ${ig ? "" : "aparente "}= ${num(Va, 0)}%${ig ? "" : ` (${se(Va, 100)})`}.</b><br>${s[3]}`;
+  }
+  c.addEventListener("input", d); c.addEventListener("click", ev => { const b = ev.target.closest("[data-i]"); if (b) { t = b.dataset.i; d(); } }); d();
+}
+
+/* ---------- 4.3: código genético ---------- */
+function codon(el) {
+  const c = caixa(el, "Leia um códon", "Troque uma base por vez: o quadro diz que tipo de mutação você fez.");
+  const AA = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG", B = "UCAG";
+  const N = { F: "Phe, fenilalanina", L: "Leu, leucina", S: "Ser, serina", Y: "Tyr, tirosina", C: "Cys, cisteína", W: "Trp, triptofano", P: "Pro, prolina", H: "His, histidina", Q: "Gln, glutamina", R: "Arg, arginina", I: "Ile, isoleucina", M: "Met, metionina", T: "Thr, treonina", N: "Asn, asparagina", K: "Lys, lisina", V: "Val, valina", A: "Ala, alanina", D: "Asp, aspartato", E: "Glu, glutamato", G: "Gly, glicina", "*": "parada" };
+  const le = s => AA[16 * B.indexOf(s[0]) + 4 * B.indexOf(s[1]) + B.indexOf(s[2])], CM = { A: "U", U: "A", G: "C", C: "G" }, CB = { A: "#2f8f4e", U: "#c9442a", T: "#c9442a", G: "#a8740a", C: "#2b63bd" };
+  const todos = a => { const r = []; for (const i of B) for (const j of B) for (const k of B) if (le(i + j + k) === a) r.push(i + j + k); return r; };
+  let s = "GAG", ant = null;
+  c.innerHTML = `<div class="i-duas" style="align-items:start"><div>${["Primeira base (5')", "Segunda base", "Terceira base (3')"].map((t, i) => `<div class="i-bts" role="group" aria-label="${t}" style="align-items:center"><span style="min-width:9.5rem">${t}</span>${[...B].map(b => `<button class="bt mini" data-p="${i}" data-b="${b}">${b}</button>`).join("")}</div>`).join("")}<div class="i-bts"><button class="bt mini" data-s="AUG">Início</button><button class="bt mini" data-s="UAA">Parada</button><button class="bt mini" data-s="GUG" data-de="GAG">Anemia falciforme</button></div></div><svg viewBox="0 0 330 190" class="i-svg" role="img" aria-label="DNA molde, códon e anticódon"></svg></div><p class="i-res" aria-live="polite"></p>`;
+  function d() {
+    c.querySelectorAll("[data-p]").forEach(b => b.setAttribute("aria-pressed", s[b.dataset.p] === b.dataset.b));
+    const co = [...s].map(b => CM[b]), dna = co.map(b => b === "U" ? "T" : b), a = le(s), irm = todos(a);
+    const fita = (y, n, l, e5, e3) => T(4, y + 5, n, { a: "start", z: 14 }) + T(128, y + 5, e5, { z: 13 }) + T(316, y + 5, e3, { z: 13 }) + l.map((b, i) => `<rect x="${148 + i * 50}" y="${y - 20}" width="44" height="40" rx="6" fill="${CB[b]}"/>` + T(170 + i * 50, y + 7, b, { z: 21, w: 700, c: "#fff" })).join("");
+    c.querySelector("svg").innerHTML = fita(30, "DNA molde", dna, "3'", "5'") + fita(94, "RNAm (códon)", [...s], "5'", "3'") + fita(158, "RNAt (anticódon)", co, "3'", "5'") + [0, 1, 2].map(i => `<path d="M${170 + i * 50} 52v20M${170 + i * 50} 116v20" stroke="currentColor" stroke-dasharray="3 3" opacity=".7"/>`).join("");
+    let m = "";
+    if (ant && ant !== s) { const x = le(ant), dif = [0, 1, 2].filter(i => ant[i] !== s[i]); if (dif.length === 1) m = `<br>De ${ant} para ${s}: ${x === a ? "mutação <b>silenciosa</b>, o aminoácido não muda." : a === "*" ? "mutação <b>sem sentido</b>: a proteína termina antes." : x === "*" ? "a parada virou aminoácido: a proteína fica mais longa." : `mutação de <b>sentido trocado</b>, ${N[x].slice(0, 3)} vira ${N[a].slice(0, 3)}.`}`; }
+    c.querySelector(".i-res").innerHTML = `<b>${s} = ${N[a]}</b>${s === "AUG" ? " e também o <b>início</b> da tradução" : ""}. ${a === "*" ? "Nenhum RNAt lê: entra um fator de liberação. Por isso o anticódon do desenho não existe na célula." : ""} ${irm.length === 1 ? "É o único códon deste aminoácido." : `${a === "*" ? "Códons de parada" : "Códons do mesmo aminoácido"}: ${irm.join(", ")}.`}${m}`;
+  }
+  c.addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; if (b.dataset.b) { ant = s; s = s.slice(0, +b.dataset.p) + b.dataset.b + s.slice(+b.dataset.p + 1); } else if (b.dataset.s) { ant = b.dataset.de || null; s = b.dataset.s; } d(); }); d();
+}
+
+/* ---------- 4.5: ácidos graxos ---------- */
+function graxo(el) {
+  const c = caixa(el, "Forma da cadeia e ponto de fusão", "Compare dois ácidos graxos. Cada dupla cis, em destaque, dobra a cadeia.");
+  const G = { l: ["Láurico, 12:0", 12, [], 44], m: ["Mirístico, 14:0", 14, [], 54], p: ["Palmítico, 16:0", 16, [], 63], po: ["Palmitoleico, 16:1 cis", 16, [9], 1], e: ["Esteárico, 18:0", 18, [], 70], el: ["Elaídico, 18:1 trans", 18, [9], 45, 1], o: ["Oleico, 18:1 cis", 18, [9], 13], li: ["Linoleico, 18:2 cis", 18, [9, 12], -5], ln: ["α-Linolênico, 18:3 cis", 18, [9, 12, 15], -11], ar: ["Araquidônico, 20:4 cis", 20, [5, 8, 11, 14], -49], ep: ["EPA, 20:5 cis", 20, [5, 8, 11, 14, 17], -54] };
+  const op = Object.entries(G).map(([k, v]) => [k, v[0]]);
+  c.innerHTML = `<form class="i-form">${escolha("a", "Ácido A", op, "e")}${escolha("b", "Ácido B", op, "o")}</form><div class="i-duas" style="align-items:start"><svg viewBox="0 0 440 230" class="i-svg" data-x="a" role="img" aria-label="Cadeia do ácido A"></svg><svg viewBox="0 0 440 230" class="i-svg" data-x="b" role="img" aria-label="Cadeia do ácido B"></svg></div><svg viewBox="0 0 560 88" class="i-svg" data-x="t" role="img" aria-label="Escala de ponto de fusão"></svg><p class="i-res" aria-live="polite"></p>`;
+  const f = c.querySelector("form");
+  function cadeia(g, cor) {
+    const L = 21, P = [[0, 0]]; let a = -30, v = 1; // a: direção da ligação; v: sentido da próxima virada
+    for (let i = 1; i < g[1]; i++) { // ligação Ci–C(i+1)
+      const r = a * Math.PI / 180; P.push([P[i - 1][0] + L * Math.cos(r), P[i - 1][1] + L * Math.sin(r)]);
+      // numa dupla cis as viradas em Ci e em C(i+1) têm o mesmo sentido
+      if (g[2].includes(i) && !g[4]) v = -v; a += 60 * v; v = -v;
+    }
+    const a0 = Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]), X = P.map(p => p[0]), Y = P.map(p => p[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y);
+    const ox = 58 - x0 + Math.max(0, (382 - (x1 - x0)) / 2), oy = 24 + (176 - (y1 - y0)) / 2 - y0, Q = P.map(p => [p[0] + ox, p[1] + oy]);
+    return `<path d="M${Q.map(p => p.map(n => n.toFixed(1)).join(" ")).join("L")}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>` + g[2].map(i => { const p = Q[i - 1], r = Q[i], cx = (Q[Math.max(0, i - 2)][0] + Q[Math.min(Q.length - 1, i + 1)][0]) / 2, cy = (Q[Math.max(0, i - 2)][1] + Q[Math.min(Q.length - 1, i + 1)][1]) / 2, dx = r[0] - p[0], dy = r[1] - p[1], l = Math.hypot(dx, dy); let n = [-dy / l, dx / l]; if ((cx - (p[0] + r[0]) / 2) * n[0] + (cy - (p[1] + r[1]) / 2) * n[1] < 0) n = n.map(z => -z); return `<path d="M${p[0]} ${p[1]}L${r[0]} ${r[1]}M${p[0] + n[0] * 5.5 + dx * .12} ${p[1] + n[1] * 5.5 + dy * .12}L${r[0] + n[0] * 5.5 - dx * .12} ${r[1] + n[1] * 5.5 - dy * .12}" stroke="${g[4] ? "var(--caneta)" : "var(--errado)"}" stroke-width="3.4" stroke-linecap="round" fill="none"/>`; }).join("") + T(Q[0][0] - 6, Q[0][1] + 6, "HOOC", { a: "end", z: 14, w: 700, c: cor }).replace("HOOC", "HO₂C");
+  }
+  function d() {
+    const A = G[f.a.value], B = G[f.b.value], X = t => 30 + (t + 60) / 140 * 500, ca = "var(--area)", cb = "var(--caneta)", perto = Math.abs(A[3] - B[3]) < 14;
+    c.querySelector("[data-x=a]").innerHTML = cadeia(A, ca) + T(220, 222, "A: " + A[0], { w: 700, c: ca, z: 15 }); c.querySelector("[data-x=b]").innerHTML = cadeia(B, cb) + T(220, 222, "B: " + B[0], { w: 700, c: cb, z: 15 });
+    c.querySelector("[data-x=t]").innerHTML = `<path d="M30 46H530" stroke="currentColor" stroke-width="2"/><path d="M${X(25)} 30V60" stroke="var(--errado)" stroke-width="2" stroke-dasharray="4 3"/>${T(X(25), 78, "25 °C", { z: 12, c: "var(--errado)" })}` + [-60, -40, -20, 0, 40, 60, 80].map(t => `<path d="M${X(t)} 41v10" stroke="currentColor"/>` + T(X(t), 70, String(t).replace("-", "–"), { z: 12 })).join("") + [[A, "A", ca, A[3] < B[3] ? -11 : 11], [B, "B", cb, A[3] < B[3] ? 11 : -11]].map(([g, n, k, o]) => `<circle cx="${X(g[3])}" cy="46" r="8" fill="${k}"/>` + T(X(g[3]) + (perto && f.a.value !== f.b.value ? o : 0), 26, n, { w: 700, c: k, z: 16 })).join("");
+    const cis = g => g[4] ? 0 : g[2].length, est = g => `${g[3] < 0 ? "–" : ""}${Math.abs(g[3])} °C (${g[3] > 25 ? "sólido" : "líquido"} a 25 °C)`, [h, l] = A[3] > B[3] ? [A, B] : [B, A], nh = A[3] > B[3] ? "A" : "B"; let t;
+    if (f.a.value === f.b.value) t = "Escolha ácidos diferentes para comparar.";
+    else { const dc = cis(l) - cis(h), dn = h[1] - l[1]; t = `<b>${nh} funde mais alto.</b> ` + (h[4] && !dc && !l[2].length || l[4] && !dc && !h[2].length ? "A dupla trans quase não dobra a cadeia, mas ainda atrapalha um pouco o empacotamento." : dc > 0 && dn < 0 ? `A cadeia dele é até mais curta, mas tem ${dc === 1 ? "uma dobra" : dc + " dobras"} a menos: aqui as duplas cis pesam mais que o tamanho.` : dc > 0 ? `O outro tem ${dc === 1 ? "uma dupla cis" : dc + " duplas cis"} a mais: cadeias dobradas encostam menos.` + (dn > 0 ? " A cadeia mais longa também ajuda." : "") : dn > 0 ? `A cadeia tem ${dn} carbonos a mais: mais contato, mais van der Waals.` : "A cadeia trans empacota melhor que a cis."); }
+    c.querySelector(".i-res").innerHTML = `A: ${est(A)}. B: ${est(B)}.<br>${t}`;
+  }
+  f.onchange = d; f.onsubmit = e => e.preventDefault(); d();
+}
+
+return { orbitais, newman, cadeira, decide, anel, pka, gibbs, diatomicas, consecutivas, titula, kps, cromato, celula, grupo, campo, cargaph, enzima, codon, graxo };
 })();
