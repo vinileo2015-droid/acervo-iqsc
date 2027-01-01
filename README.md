@@ -4,7 +4,7 @@ Plataforma de estudo com questões de provas anteriores da Pós-Graduação em Q
 
 Material de estudo independente, sem vínculo com a USP. As questões e os gabaritos são do IQSC/USP. As resoluções e os resumos não são oficiais.
 
-Os resumos foram conferidos por busca dirigida (valores de tabela e afirmações principais) com livros abertos: Flowers, *Chemistry: Atoms First 2e* (CC BY); McMurry, *Organic Chemistry*, 10ª ed. (CC BY-NC-SA); Clark, *Biology 2e* (CC BY); Harvey, *Analytical Chemistry 2.1* (CC BY-NC-SA); LibreTexts, *Inorganic Chemistry*; e Jakubowski e Flatt, *Fundamentals of Biochemistry* (CC BY-SA). O texto dos resumos é próprio. Os livros comerciais citados em "Onde aprofundar" são indicação de leitura e não foram consultados. As seções de leitura gratuita ficam em `dados/leituras.js`.
+Os resumos foram conferidos por busca dirigida (valores de tabela e afirmações principais) com livros abertos: Flowers, *Chemistry: Atoms First 2e*; McMurry, *Organic Chemistry*, 10ª ed.; Clark, *Biology 2e*; Harvey, *Analytical Chemistry 2.1*; LibreTexts, *Inorganic Chemistry*; e Jakubowski e Flatt, *Fundamentals of Biochemistry*. Todos têm licença Creative Commons, indicada na página de cada livro. O texto dos resumos é próprio. Os livros comerciais citados em "Onde aprofundar" são indicação de leitura e não foram consultados. As seções de leitura gratuita ficam em `dados/leituras.js`.
 
 ## Situação
 
