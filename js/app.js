@@ -26,7 +26,7 @@ function linha(s) {
     try { return guarda(katex.renderToString(m, { throwOnError: false, strict: false })); } catch (e) { return guarda(esc(m)); }
   });
   s = esc(s)
-    .replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (_, alt, src, leg) => guarda(`<span class="fig"><img src="${(window.IMAGENS || {})[src] || src}" alt="${alt.replace(/"/g, "&quot;")}">${leg ? `<span class="leg">${linha(leg)}</span>` : ""}</span>`))
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (_, alt, src, leg) => guarda(`<span class="fig"><img data-src="${src}" src="${(window.IMAGENS || {})[src] || src}" alt="${alt.replace(/"/g, "&quot;")}">${leg ? `<span class="leg">${linha(leg)}</span>` : ""}</span>`))
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(?!\s)([^*]+?)\*/g, "<i>$1</i>")
     .replace(/~([^~\s]+)~/g, "<sub>$1</sub>").replace(/\^([^\^\s]+)\^/g, "<sup>$1</sup>");
@@ -39,6 +39,7 @@ function md(t) {
     const l = L[i];
     if (!l.trim()) { i++; continue; }
     let m;
+    if ((m = l.match(/^\[\[interativo:(\w+)\]\]$/))) { h += `<section class="inter" data-i="${m[1]}" aria-label="Parte interativa"></section>`; i++; continue; }
     if ((m = l.match(/^:::(\w+)\s*(.*)$/))) {
       const b = []; i++; while (i < L.length && L[i].trim() !== ":::") b.push(L[i++]); i++;
       h += `<div class="nota ${m[1]}">${m[2] ? `<b>${linha(m[2])}</b>` : ""}${md(b.join("\n"))}</div>`; continue;
@@ -64,7 +65,7 @@ function md(t) {
 }
 function ajustaFiguras(raiz) {
   raiz.querySelectorAll(".fig img").forEach(im => {
-    const f = () => { if (/\.png$|^data:image\/png/.test(im.getAttribute("src"))) im.style.width = Math.round(im.naturalWidth * .62) + "px"; };
+    const f = () => { const k = /\.png$|^data:image\/png/.test(im.getAttribute("src")) ? .62 : /\.webp$|^data:image\/webp/.test(im.getAttribute("src")) ? .5 : 0; if (k) im.style.width = Math.round(im.naturalWidth * k) + "px"; if (/\/[mrx]-[^/]+$/.test(im.dataset.src || "")) im.style.minWidth = Math.min(im.naturalWidth * (k || 1), 560) + "px"; };
     im.complete && im.naturalWidth ? f() : im.addEventListener("load", f);
   });
 }
@@ -135,11 +136,14 @@ function telaArea(id) {
 function resumo(k, ancora) {
   const t = A.resumos[k], a = area(k[0]); if (!t) return inicio();
   const ks = Object.keys(a.topicos).filter(x => A.resumos[x]), l = qs(q => q.topico === k);
-  pagina(`<a class="volta" href="#/area/${a.id}">${a.nome}</a><h1>${k} ${a.topicos[k]}</h1>
-  <nav class="abas" aria-label="Tópicos da área" style="margin-top:1rem">${ks.map(x => x === k ? `<span class="bt mini cheio" aria-current="page">${x}</span>` : `<a class="bt mini" href="#/resumo/${x}" title="${a.topicos[x]}">${x}</a>`).join("")}</nav>
+  const c = (A.capas || {})[k];
+  pagina(`<header class="capa"><div><a class="volta" href="#/area/${a.id}">${a.nome}</a><h1><span class="num">${k}</span> ${a.topicos[k]}</h1>${c ? `<p>${c.frase}</p>` : ""}
+  <nav class="abas" aria-label="Tópicos da área">${ks.map(x => x === k ? `<span class="bt mini cheio" aria-current="page">${x}</span>` : `<a class="bt mini" href="#/resumo/${x}" title="${a.topicos[x]}">${x}</a>`).join("")}</nav></div>
+  ${c ? `<figure><img src="${(window.IMAGENS || {})[c.img] || c.img}" alt="${c.alt}"><figcaption>${c.leg}</figcaption></figure>` : ""}</header>
   <div class="leitura"><aside class="indice"><span class="t">Neste resumo</span><ul id="ind"></ul></aside>
   <article class="rico">${md(t)}<div class="fim"><h3 style="margin-top:0">Pronto para testar?</h3><p>${plural(l.length, "questão", "questões")} de provas anteriores neste tópico.</p><button class="bt cheio" data-topico="${k}">Responder ${plural(l.length, "questão", "questões")}</button></div></article></div>`, a.id);
   $("#ind").innerHTML = [...main.querySelectorAll(".rico h2")].map(h => `<li><a href="#/resumo/${k}/${h.id}">${h.textContent}</a></li>`).join("");
+  main.querySelectorAll("[data-i]").forEach(x => { const f = (window.INTERATIVOS || {})[x.dataset.i]; f ? f(x) : x.remove(); });
   if (ancora) { const el = document.getElementById(ancora); if (el) { const vai = () => el.scrollIntoView(); vai(); setTimeout(vai, 350); return true; } }
 }
 

@@ -22,7 +22,10 @@ Em **Settings > Pages**, escolha **Deploy from a branch**, ramo `main`, pasta `/
 - `dados/areas.js`: áreas, tópicos e data da prova.
 - `dados/*-questoes.js`: uma chamada `Q(...)` por questão, com enunciado, alternativas, resposta e resolução.
 - `dados/*-resumo.js`: resumos em markdown simples. Fórmulas químicas em `$\ce{H2SO4}$`.
-- `img/`: figuras recortadas das provas e esquemas dos resumos (`r-*.svg`).
+- `js/interativos.js`: partes interativas. No resumo, use uma linha `[[interativo:nome]]`.
+- `img/`: figuras recortadas das provas (`2021-q04...`), esquemas (`r-`), mecanismos (`m-`), orbitais e mapas de potencial (`x-`) e capas (`h-`).
+
+Os orbitais e os mapas de potencial eletrostático foram calculados com PySCF (B3LYP/6-31G\*; ânions com 6-31+G\*) e renderizados com PyVista.
 
 Cada arquivo novo em `dados/` precisa de uma linha `<script>` no `index.html`, antes de `js/app.js`.
 

@@ -3,6 +3,12 @@ window.ACERVO = {
   prova: { data: "2027-02-02T14:00:00-03:00", inscricao: "2027-01-10T23:59:00-03:00" },
   questoes: [],
   resumos: {},
+  capas: {
+    "3.1": { img: "img/organica/h-31.webp", frase: "Hibridização, ressonância e aromaticidade: a base para prever onde estão os elétrons.", alt: "Orbital molecular π de menor energia do benzeno, com um lóbulo contínuo acima e outro abaixo do anel", leg: "Orbital π de menor energia do benzeno, calculado (B3LYP/6-31G*)." },
+    "3.2": { img: "img/organica/h-32.webp", frase: "Como as moléculas giram, se dobram e se distinguem de suas imagens no espelho.", alt: "Dois enantiômeros do bromoclorofluorometano separados por um plano de espelho", leg: "Bromoclorofluorometano e sua imagem no espelho: não se sobrepõem." },
+    "3.3": { img: "img/organica/h-33.webp", frase: "Uma função por seção: quem ataca, quem é atacado, qual produto sai e por quê.", alt: "Orbital antiligante sigma estrela do clorometano, com lóbulo atrás do carbono", leg: "LUMO do clorometano, calculado (B3LYP/6-31G*). O lóbulo à esquerda é a porta de entrada do nucleófilo na S<sub>N</sub>2." },
+    "3.4": { img: "img/organica/h-34.webp", frase: "Acidez é estabilidade da base conjugada. Quase toda questão da banca se resolve com essa frase.", alt: "Mapa de potencial eletrostático do acetato, com a carga negativa dividida entre dois oxigênios", leg: "Potencial eletrostático do acetato, calculado (B3LYP/6-31+G*): a carga se divide entre dois oxigênios." }
+  },
   areas: [
     { id: 1, nome: "Química Analítica", topicos: {
       "1.1": "Erros e medidas em Química Analítica",

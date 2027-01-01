@@ -4,6 +4,14 @@ ACERVO.resumos["3.1"] = String.raw`
 Contar pares livres, ligações σ e π e hibridização em estruturas desenhadas (2025/1, questões 8 e 15). Reconhecer deslocalização e aromaticidade (2024/1, questão 4; 2025/1, questão 45). Estabilidade de carbocátions (2021/1, questão 39; 2022/1, questão 4). Propriedades dos orbitais sp^3^ (2022/1, questão 11).
 :::
 
+:::ideias As quatro ideias que mais rendem
+- **Domínios dão a hibridização** 4, 3 ou 2 domínios: sp^3^, sp^2^ ou sp.
+- **Dupla = 1 σ + 1 π** Tripla = 1 σ + 2 π. A π é a parte que reage.
+- **4n + 2 elétrons π** Anel plano, conjugado, com 2, 6 ou 10: aromático.
+- **Carga espalhada é carga estável** Vale para cátions, ânions e radicais.
+:::
+
+
 ## Hibridização
 
 O carbono tem configuração 1s^2^ 2s^2^ 2p^2^. Para explicar quatro ligações equivalentes no metano, a teoria da ligação de valência combina matematicamente o orbital 2s com orbitais 2p. O número de orbitais híbridos é sempre igual ao número de orbitais atômicos combinados, e **cada orbital, híbrido ou não, comporta no máximo 2 elétrons**.
@@ -26,6 +34,8 @@ Conte os **domínios** ao redor do átomo: átomos ligados (ligação dupla ou t
 Um átomo com par livre vizinho a uma ligação π ou a um anel aromático (N de amida, N da anilina, O do fenol, N do pirrol) fica próximo de sp^2^, porque o par livre ocupa um orbital p para se deslocalizar. Pela contagem simples ele pareceria sp^3^. Leia o enunciado e veja qual das duas descrições as alternativas permitem.
 :::
 
+[[interativo:orbitais]]
+
 ### Efeito do caráter s
 
 Elétrons em orbital s ficam, em média, mais perto do núcleo. Quanto maior o caráter s do carbono:
@@ -47,6 +57,8 @@ Elétrons em orbital s ficam, em média, mais perto do núcleo. Quanto maior o c
 
 A dupla não vale duas simples: a parte π contribui com cerca de 260 kJ/mol e é mais fraca que a σ. Por isso alcenos reagem por **adição**, trocando uma π por duas σ.
 
+![Orbitais π e π* do eteno](img/organica/x-eteno.webp "Orbitais de fronteira do eteno, calculados (B3LYP/6-31G*). Vermelho e azul são fases opostas da função de onda, não cargas.")
+
 ### Contagem rápida numa estrutura em bastão
 
 1. **Ligações σ entre átomos que não são H:** número de átomos pesados – 1 + número de anéis.
@@ -62,6 +74,8 @@ Ordem usual de energia: σ < π < *n* (não ligante) < π* < σ*. O **HOMO** do 
 
 - na S~N~2, o par do nucleófilo entra no σ* da ligação C–X, que aponta para trás do carbono: daí o ataque pelo lado oposto;
 - na adição à carbonila, o par entra no π* da C=O, concentrado no carbono, com ângulo perto de 107°.
+
+![LUMO do clorometano e do metanal](img/organica/x-lumo.webp "Os LUMOs mostram onde o nucleófilo consegue entrar: atrás do carbono no haleto, e no carbono da C=O no aldeído.")
 
 ## Ressonância e deslocalização
 
@@ -137,6 +151,14 @@ ACERVO.resumos["3.2"] = String.raw`
 Newman e perfil de energia do butano (2024/1, questão 8; 2021/1, questão 18). Cadeiras com grupos axiais e equatoriais (2022/1, questão 8; 2024/1, questão 13; 2026/2, questão 44). Enantiômeros, rotação específica e número de estereoisômeros (2022/1, questões 18 e 29; 2024/1, questões 29 e 39).
 :::
 
+:::ideias As quatro ideias que mais rendem
+- **Anti vence em cadeia aberta** Gauche custa 3,8 kJ/mol; eclipsada, 15 ou mais.
+- **Grupo grande quer equatorial** O *terc*-butila decide a cadeira sozinho.
+- **Inverteu tudo, enantiômero** Inverteu só parte, diastereoisômero.
+- **Centros iguais: 3, não 4** Um par de enantiômeros e uma forma meso.
+:::
+
+
 ## Conformações de cadeia aberta
 
 Conformações são arranjos que se interconvertem por **rotação de ligações σ**, sem quebrar nada. Não são isômeros separáveis em condições normais.
@@ -146,7 +168,7 @@ Conformações são arranjos que se interconvertem por **rotação de ligações
 - **Etano:** a eclipsada fica 12 kJ/mol acima da alternada (tensão torcional, cerca de 4 kJ/mol por par H/H eclipsado).
 - **Butano:** além da torção, aparece a tensão estérica entre os grupos $\ce{CH3}$.
 
-![Energia das conformações do butano em função do ângulo diedro](img/organica/r-butano.svg)
+[[interativo:newman]]
 
 | Ângulo | Conformação | Energia relativa | O que acontece |
 |---|---|---|---|
@@ -173,6 +195,8 @@ A **tensão de anel** soma tensão angular, torcional e estérica. Por CH~2~, o 
 Na cadeira, os ângulos ficam perto de 109,5° e **todas** as ligações vizinhas estão alternadas. Cada carbono tem uma posição axial (vertical) e uma equatorial (para fora).
 
 ![Posições axiais e equatoriais, e o equilíbrio do metilcicloexano](img/organica/r-cadeira.svg)
+
+![Cicloexano em cadeira visto de lado e de cima](img/organica/x-cadeira3d.webp)
 
 **Inversão do anel:** ao passar de uma cadeira para a outra, todo axial vira equatorial e vice-versa. O que está "para cima" continua para cima. A barreira é de cerca de 45 kJ/mol, e a 25 °C o processo é muito rápido.
 
@@ -203,6 +227,8 @@ Para dissubstituídos, a relação entre *cis/trans* e axial/equatorial é:
 | 1,4 | a,e | e,e ou a,a |
 
 **Receita:** desenhe as duas cadeiras, some os valores A dos grupos axiais em cada uma e escolha a menor soma.
+
+[[interativo:cadeira]]
 
 ### Outros casos conformacionais
 
@@ -287,6 +313,14 @@ ACERVO.resumos["3.3"] = String.raw`
 É o tópico mais pesado da área. Aparecem em quase toda prova: S~N~1 e S~N~2, condensação aldólica, reatividade de derivados de ácido, substituição eletrofílica aromática e escolha de redutores. Epóxidos, cetais, Grignard, sais de diazônio e esterificação de Fischer também já caíram.
 :::
 
+:::ideias As quatro perguntas que resolvem quase tudo
+- **Quem é o nucleófilo?** Procure ânion, par livre ou ligação π.
+- **Quem é o eletrófilo?** Procure C ligado a halogênio, C=O ou carbocátion.
+- **Quem é o grupo de saída?** Quanto mais fraca a base, melhor ele sai.
+- **O meio é ácido ou básico?** Isso muda a ordem das etapas e a regioquímica.
+:::
+
+
 ## Como ler um mecanismo
 
 - Setas curvas vão **do par de elétrons para onde ele chega**.
@@ -327,6 +361,8 @@ O **cloro** é rápido e pouco seletivo (reatividade por H: 1º 1, 2º 3,9, 3º 
 
 **Por que Markovnikov?** O próton entra de modo a formar o carbocátion mais estável. Na halogenação em água, o íon halônio é aberto pela água no carbono que suporta melhor a carga parcial positiva: o mais substituído.
 
+![Mecanismo da adição de HBr ao 2-metilpropeno](img/organica/m-hbr.svg "Azul: nucleófilo. Laranja: centro eletrofílico. Verde: grupo de saída. As setas acompanham os elétrons. As cores valem para todos os mecanismos.")
+
 **Hidrogenação seletiva:** com 1 equivalente de $\ce{H2}$, a dupla menos substituída e menos impedida reage primeiro.
 
 ### Dienos conjugados
@@ -350,6 +386,8 @@ Com HX, o cátion alílico dá mistura de adição **1,2** (cinética, baixa tem
 - Substrato: metila > 1º > 2º >> 3º (não ocorre). Alílico e benzílico são rápidos. Ramificação no carbono β também atrapalha.
 - Nucleófilo forte e **solvente polar aprótico** (DMSO, DMF, acetona, acetonitrila), que solvata o cátion e deixa o ânion livre.
 
+![Mecanismo da SN2 com estado de transição](img/organica/m-sn2.svg)
+
 ![Inversão na SN2 do (R)-2-bromobutano com cianeto](img/organica/r-sn2.svg)
 
 ### S~N~1
@@ -360,11 +398,15 @@ Com HX, o cátion alílico dá mistura de adição **1,2** (cinética, baixa tem
 - **Solvente polar prótico** (água, álcoois, ácido fórmico), que estabiliza o carbocátion, o ânion **e o estado de transição**.
 - Pode haver rearranjo.
 
+![Mecanismo da SN1 em quatro etapas](img/organica/m-sn1.svg)
+
 ### E2 e E1
 
 - **E2:** base forte, uma etapa, H e X antiperiplanares. Velocidade = *k*[RX][base].
 - **E1:** base fraca, mesmo carbocátion da S~N~1, favorecida por calor.
 - **Zaitsev:** o alceno mais substituído é o principal. Base volumosa (*t*-BuO^–^) dá o **menos** substituído (Hofmann).
+
+![Mecanismo concertado da E2](img/organica/m-e2.svg)
 
 ![Zaitsev com etóxido e Hofmann com terc-butóxido](img/organica/r-e2.svg)
 
@@ -376,6 +418,9 @@ Com HX, o cátion alílico dá mistura de adição **1,2** (cinética, baixa tem
 | 1º | S~N~2 | S~N~2 | E2 | quase não reage |
 | 2º | S~N~2 | E2 (com S~N~2) | E2 | S~N~1/E1, lento |
 | 3º | S~N~1 | E2 | E2 | S~N~1/E1 |
+
+[[interativo:decide]]
+
 
 ## Organometálicos
 
@@ -419,6 +464,8 @@ Em **meio básico** manda o impedimento (S~N~2 no carbono menos substituído). E
 
 Dois passos: o anel ataca o eletrófilo e forma o **íon arênio** (complexo σ, etapa lenta); depois perde H^+^ e recupera a aromaticidade.
 
+![Mecanismo da nitração do benzeno](img/organica/m-sear.svg)
+
 | Reação | Reagentes | Eletrófilo |
 |---|---|---|
 | Halogenação | $\ce{Br2}$/$\ce{FeBr3}$ | Br^+^ (complexado) |
@@ -438,9 +485,13 @@ Dois passos: o anel ataca o eletrófilo e forma o **íon arênio** (complexo σ,
 | CHO, COR, COOH, COOR, CN, $\ce{SO3H}$ | desativa | meta |
 | $\ce{NO2}$, $\ce{CF3}$, $\ce{CCl3}$, $\ce{NR3+}$ | desativa muito | meta |
 
+[[interativo:anel]]
+
 ![Nitração do tolueno e do nitrobenzeno](img/organica/r-sea.svg)
 
 **A lógica:** par livre no átomo ligado ao anel doa por ressonância e estabiliza o íon arênio no ataque orto e para. Grupo retirador desestabiliza justamente esses ataques, e sobra meta. **Halogênios** são o caso misto: retiram por indução (desativam) e doam por ressonância (orientam orto/para).
+
+![Potencial eletrostático da anilina, do benzeno e do nitrobenzeno](img/organica/x-esp-aneis.webp "Potencial eletrostático calculado (B3LYP/6-31G*), na mesma escala de cor. Quanto mais vermelho o centro do anel, mais ele atrai eletrófilos.")
 
 ### Limites da Friedel-Crafts
 
@@ -483,6 +534,8 @@ O H α é ácido (p*K*~a~ perto de 20 em cetonas), porque o enolato é estabiliz
 
 ![Condensação aldólica cruzada do benzaldeído](img/organica/r-aldol.svg)
 
+![Mecanismo da condensação aldólica em base](img/organica/m-aldol.svg)
+
 1. Base retira H α e forma o enolato.
 2. Enolato ataca a C=O do outro composto: **β-hidroxicarbonila** (aldol).
 3. Com **calor** ou ácido, sai água: **carbonila α,β-insaturada**, conjugada.
@@ -495,6 +548,8 @@ O H α é ácido (p*K*~a~ perto de 20 em cetonas), porque o enolato é estabiliz
 ## Ácidos carboxílicos e derivados
 
 A reação geral é **adição-eliminação** (substituição nucleofílica acílica): o nucleófilo ataca a C=O, forma o intermediário tetraédrico e o grupo de saída é expulso.
+
+![Mecanismo de adição-eliminação no cloreto de acila](img/organica/m-acila.svg)
 
 ![Ordem de reatividade dos derivados de ácido](img/organica/r-derivados.svg "Quanto melhor o grupo de saída e menor a doação por ressonância para a C=O, maior a reatividade.")
 
@@ -547,6 +602,14 @@ ACERVO.resumos["3.4"] = String.raw`
 Ordenar acidez de ácidos benzoicos e fenóis substituídos (2021/1, questão 13; 2025/1, questões 20 e 33). Ordenar basicidade de ânions (2025/1, questão 3). Calcular a constante de equilíbrio a partir de dois valores de p*K*~a~ (2022/1, questão 15). Extração ácido-base (2026/2, questão 13).
 :::
 
+:::ideias As quatro ideias que mais rendem
+- **Olhe a base conjugada** Ácido forte é o que deixa um ânion estável.
+- **O equilíbrio foge dos fortes** Ele vai para o lado do ácido de maior p*K*~a~.
+- **Retirador fortalece o ácido** Doador enfraquece. Em orto e para, conte a ressonância.
+- **Íon na água, neutro no orgânico** É toda a lógica da extração.
+:::
+
+
 ## As ideias centrais
 
 $$\ce{HA + B <=> A- + HB+}\qquad pK_a = -\log K_a$$
@@ -560,6 +623,9 @@ $$\ce{HA + B <=> A- + HB+}\qquad pK_a = -\log K_a$$
 $$K = 10^{\,pK_a(\text{ácido formado})\;-\;pK_a(\text{ácido que reage})}$$
 
 Exemplo: $\ce{HC#CH + NH2- <=> HC#C- + NH3}$. Reage o etino (25), forma-se a amônia (38). *K* = 10^38–25^ = 10^13^. Uma base só desprotona bem um ácido com p*K*~a~ **menor** que o do ácido conjugado dela.
+
+[[interativo:pka]]
+
 
 ## Tabela de pKa para decorar
 
@@ -604,6 +670,8 @@ Exemplo: $\ce{HC#CH + NH2- <=> HC#C- + NH3}$. Reage o etino (25), forma-se a am�
 ### 2. Ressonância
 
 Carga espalhada é carga estabilizada. É o que faz etanol (16) < fenol (10) < ácido acético (4,8). No acetato a carga se divide igualmente entre dois oxigênios; no fenóxido, entre o O e três carbonos, que são menos eletronegativos.
+
+![Potencial eletrostático do etóxido, do fenóxido e do acetato](img/organica/x-esp-anions.webp "Potencial eletrostático calculado (B3LYP/6-31+G*), na mesma escala. O vermelho intenso do etóxido é a carga concentrada: por isso ele é a base mais forte dos três.")
 
 ### 3. Efeito indutivo
 
