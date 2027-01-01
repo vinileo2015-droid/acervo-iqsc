@@ -123,6 +123,8 @@ Ele tem 8 elétrons π e seria antiaromático **se fosse plano**. Na realidade d
 
 Metila < 1º < 2º ≈ alila 1º < 3º ≈ benzila < difenilmetila < tropílio.
 
+**Os livros divergem no benzila primário:** o McMurry (seção 11.5) o põe no nível do **2º**, e o benzila 2º no nível do 3º. Outros o igualam ao 3º. Na prova, compare pelos extremos e veja qual alternativa sobra.
+
 O que estabiliza: **ressonância**, **hiperconjugação** (ligações C–H e C–C vizinhas doam para o orbital p vazio) e grupos doadores. O que desestabiliza: grupos retiradores, como $\ce{CF3}$ e $\ce{NO2}$. Cátions vinila, fenila e metila praticamente não se formam em condições usuais.
 
 Um carbocátion se **rearranja** por migração 1,2 de H ou alquila sempre que puder virar outro mais estável.
@@ -393,7 +395,7 @@ Com HX, o cátion alílico dá mistura de adição **1,2** (cinética, baixa tem
 ### S~N~1
 
 - Duas etapas. A lenta é a saída do grupo, formando o carbocátion. Velocidade = *k*[RX]; o nucleófilo **não** aparece.
-- Substrato: difenilmetila > benzílico ≈ alílico ≈ 3º > 2º >> 1º.
+- Substrato: difenilmetila > benzílico 2º ≈ 3º > benzílico 1º ≈ alílico 1º ≈ 2º >> 1º simples. A posição exata do benzílico muda de livro para livro.
 - **Racemização**, geralmente com pequeno excesso de inversão por causa do par iônico.
 - **Solvente polar prótico** (água, álcoois, ácido fórmico), que estabiliza o carbocátion, o ânion **e o estado de transição**.
 - Pode haver rearranjo.
@@ -657,7 +659,7 @@ Exemplo: $\ce{HC#CH + NH2- <=> HC#C- + NH3}$. Reage o etino (25), forma-se a am�
 | alcano | 50 | $\ce{R-}$ |
 
 :::aviso Valores diferentes em livros diferentes
-Água e $\ce{H3O+}$ aparecem como 15,7 e –1,7 ou como 14,0 e 0, conforme a convenção. Valores acima de 20 são estimativas. Use o p*K*~a~ que o enunciado der, mesmo que não seja o do seu livro.
+Água e $\ce{H3O+}$ aparecem como 15,7 e –1,7 ou como 14,0 e 0, conforme a convenção. Valores acima de 20 são estimativas: o etano aparece com 50 ou com 60 (McMurry). Use o p*K*~a~ que o enunciado der, mesmo que não seja o do seu livro.
 :::
 
 ## Quatro fatores, na ordem em que você deve testar

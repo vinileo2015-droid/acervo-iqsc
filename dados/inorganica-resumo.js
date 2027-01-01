@@ -206,6 +206,8 @@ $$\Delta_fH = \Delta_{sub}H + E_I + \tfrac12E_{lig} - A_e - U$$
 
 $-411 = 107 + 496 + 122 - 349 - U$, logo *U* = 787 kJ/mol.
 
+Tabelas diferentes dão números um pouco diferentes: o *Atoms First*, da OpenStax, usa 769 kJ/mol para o NaCl. Use os dados do enunciado.
+
 **Consequências de *U* grande:** sólido duro, fusão alta, em geral menos solúvel. A solubilidade depende da competição entre *U* e a **energia de hidratação**. Íons de tamanhos muito diferentes dão sais mais solúveis: LiF pouco, CsF muito. **Estabilidade térmica de carbonatos** cresce com o raio do cátion: $\ce{MgCO3}$ decompõe a 300 °C; $\ce{BaCO3}$, a 1360 °C.
 
 ## Metais, bandas e semicondutores
@@ -445,7 +447,7 @@ Toda base de Brønsted é base de Lewis. Nem todo ácido de Lewis é de Brønste
 
 **Tipos de ácido de Lewis:** octeto incompleto ($\ce{BF3}$, $\ce{AlCl3}$); cátion metálico ($\ce{Cu^{2+}}$); octeto expansível ($\ce{SiF4}$, $\ce{SbF5}$); ligação múltipla polar ($\ce{CO2}$, $\ce{SO2}$).
 
-**Halogenetos de boro:** $\ce{BF3 < BCl3 < BBr3 < BI3}$. Pela eletronegatividade, o $\ce{BF3}$ seria o mais forte. Mas o 2p do F tem o tamanho certo para doar ao 2p vazio do B, e essa ligação π se perde quando o boro vira tetraédrico.
+**Halogenetos de boro:** $\ce{BF3 < BCl3 < BBr3 < BI3}$. Pela eletronegatividade, o $\ce{BF3}$ seria o mais forte. Mas o 2p do F tem o tamanho certo para doar ao 2p vazio do B, e essa ligação π se perde quando o boro vira tetraédrico. É a explicação clássica, e a que a banca usa. Cálculos mais recentes atribuem a ordem sobretudo às ligações **σ**: o Cl e o Br, maiores, suprem pior a falta de elétrons do boro. A ordem é a mesma.
 
 **Outras comparações:**
 
@@ -481,8 +483,8 @@ Mais ácidos que $\ce{H2SO4}$ a 100%. Mede-se com a **função de Hammett**, *H*
 |---|---|
 | $\ce{H2SO4}$ | –12 |
 | $\ce{HSO3F}$ | –15 |
-| $\ce{HSO3F}$/$\ce{SbF5}$ ("ácido mágico") | até –23 |
-| HF/$\ce{SbF5}$ (fluorantimônico) | até –28 |
+| $\ce{HSO3F}$/$\ce{SbF5}$ ("ácido mágico") | –21 a –24 |
+| HF/$\ce{SbF5}$ (fluorantimônico) | –21 a –24 (textos antigos: –28) |
 
 **Como funciona:** $\ce{2HF + SbF5 -> H2F+ + SbF6-}$. O $\ce{SbF5}$ captura o fluoreto e deixa o próton sem base para segurá-lo. Esses meios estabilizam carbocátions (Olah, Nobel de 1994).
 

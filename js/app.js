@@ -34,6 +34,7 @@ function linha(s) {
     .replace(/~([^~\s]+)~/g, "<sub>$1</sub>").replace(/\^([^\^\s]+)\^/g, "<sup>$1</sup>");
   return s.replace(/\u0001(\d+)\u0002/g, (_, i) => cofre[i]);
 }
+const leituras = k => { const l = (A.leituras || {})[k]; return !l ? "" : `<h2 id="ler-de-graca">Ler de graça</h2><p>Livros completos, abertos e legais, em inglês. Os links abrem direto na seção deste tópico.</p>${l.map(([n, s]) => `<details class="livro"><summary>${esc(n)} <span>${s.length === 1 ? "1 parte" : s.length + " partes"}</span></summary><ul>${s.map(([x, t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${/^\d+$/.test(x) ? "Capítulo " + x : x}</a> ${esc(t)}</li>`).join("")}</ul></details>`).join("")}`; };
 const slug = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 function md(t) {
   const L = (t || "").replace(/^\n+|\s+$/g, "").split("\n"); let h = "", i = 0;
@@ -143,7 +144,7 @@ function resumo(k, ancora) {
   <nav class="abas" aria-label="Tópicos da área">${ks.map(x => x === k ? `<span class="bt mini cheio" aria-current="page">${x}</span>` : `<a class="bt mini" href="#/resumo/${x}" title="${a.topicos[x]}">${x}</a>`).join("")}</nav></div>
   ${c ? `<figure><img src="${(window.IMAGENS || {})[c.img] || c.img}" alt="${c.alt}"><figcaption>${c.leg}</figcaption></figure>` : ""}</header>
   <div class="leitura"><aside class="indice"><span class="t">Neste resumo</span><ul id="ind"></ul></aside>
-  <article class="rico">${md(t)}<div class="fim"><h3 style="margin-top:0">Pronto para testar?</h3><p>${plural(l.length, "questão", "questões")} de provas anteriores neste tópico.</p><button class="bt cheio" data-topico="${k}">Responder ${plural(l.length, "questão", "questões")}</button></div></article></div>`, a.id);
+  <article class="rico">${md(t)}${leituras(k)}<div class="fim"><h3 style="margin-top:0">Pronto para testar?</h3><p>${plural(l.length, "questão", "questões")} de provas anteriores neste tópico.</p><button class="bt cheio" data-topico="${k}">Responder ${plural(l.length, "questão", "questões")}</button></div></article></div>`, a.id);
   $("#ind").innerHTML = [...main.querySelectorAll(".rico h2")].map(h => `<li><a href="#/resumo/${k}/${h.id}">${h.textContent}</a></li>`).join("");
   main.querySelectorAll("[data-i]").forEach(x => { const f = (window.INTERATIVOS || {})[x.dataset.i]; f ? f(x) : x.remove(); });
   if (ancora) { const el = document.getElementById(ancora); if (el) { const vai = () => el.scrollIntoView(); vai(); setTimeout(vai, 350); return true; } }

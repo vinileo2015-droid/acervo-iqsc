@@ -315,6 +315,7 @@ passos: r`1. **Ácido de Lewis forte** tem o centro **pobre** em elétrons e orb
 4. **Fase gasosa:** sem solvente, mais metilas, mais básica. Em água a ordem muda por causa da solvatação.
 5. **Impedimento:** base e ácido volumosos não se aproximam. No extremo, são os **pares de Lewis frustrados**.`,
 porque: { a: r`**É a resposta**, por ser falsa.`, b: r`Verdadeira em fase gasosa.`, c: r`Verdadeira. É a exceção clássica.`, d: r`Verdadeira.`, e: r`Verdadeira: $\ce{C6F5}$ é fortemente retirador.` },
+ressalva: r`A ordem $\ce{BF3 < BCl3}$ é experimental. A explicação por retrodoação π é a dos livros clássicos e a que a banca usa na alternativa (c). Cálculos mais recentes dão peso maior às ligações σ. Isso não muda a resposta.`,
 guarde: r`$\ce{BF3 < BCl3 < BBr3 < BI3}$: a ordem **contraria** a eletronegatividade, por causa da retrodoação π.` });
 /* ==================== 2.5 Estrutura eletrônica, elementos e coordenação ==================== */
 Q("2021/1", 20, "2.5", "Cor de complexos", "serie-espectroquimica-e-cor", {

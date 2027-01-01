@@ -129,7 +129,7 @@ $$\Delta G_{enov} = \Delta H - T\Delta S < 0 \quad \text{(20 a 65 kJ/mol a favor
 | raios X, RMN, criomicroscopia | estrutura tridimensional |
 
 :::foco Onde aprofundar
-Nelson e Cox, *Princípios de Bioquímica de Lehninger*, capítulos 3 (aminoácidos e proteínas), 4 (estrutura tridimensional) e 5 (função). Voet e Voet, *Bioquímica*. Berg, Tymoczko e Stryer, *Bioquímica*.
+Nelson e Cox, *Princípios de Bioquímica de Lehninger* (8ª edição), capítulos 3 (aminoácidos e proteínas), 4 (estrutura tridimensional) e 5 (função). Voet e Voet, *Bioquímica*. Berg, Tymoczko e Stryer, *Bioquímica*.
 :::
 `;
 
@@ -251,7 +251,7 @@ $$v = \frac{V_{max}[S]}{\alpha K_M + \alpha'[S]} \qquad \alpha = 1 + \frac{[I]}{
 **Outros:** concentração de enzima (*v* proporcional a [E]), força iônica, solvente. A **pressão** usual não afeta.
 
 :::foco Onde aprofundar
-Nelson e Cox, *Princípios de Bioquímica de Lehninger*, capítulo 6. Voet e Voet, capítulos de enzimas e cinética. Berg, Tymoczko e Stryer, capítulos 8 a 10. Para a parte física, Atkins e de Paula, seção de catálise enzimática.
+Nelson e Cox, *Princípios de Bioquímica de Lehninger* (8ª edição), capítulo 6. Voet e Voet, capítulos de enzimas e cinética. Berg, Tymoczko e Stryer, capítulos 8 a 10. Para a parte física, Atkins e de Paula, seção de catálise enzimática.
 :::
 `;
 
@@ -319,6 +319,8 @@ ACERVO.resumos["4.3"] = String.raw`
 | A | dextrogira | 11 | 28 Å | pouca água; RNA duplo |
 | Z | **levogira** | 12 | 45 Å | sequências CG alternadas |
 
+Muitos livros, entre eles o McMurry, trazem a forma B com **10 pares e 34 Å por volta**, os números do modelo de 1953. O valor de 10,5 é o medido em solução.
+
 **Desnaturação (fusão):** calor, pH extremo ou ureia rompem os pares, **não** as ligações covalentes. ***T*~m~** sobe com mais **GC**, mais sal e cadeia mais longa. Resfriar devagar permite **renaturar** (anelamento).
 
 **Regra prática para oligonucleotídeos curtos (Wallace):** *T*~m~ = 2(A + T) + 4(G + C), em °C.
@@ -375,7 +377,7 @@ $$\text{DNA} \xrightarrow{\text{transcrição}} \text{RNA} \xrightarrow{\text{tr
 **Técnicas:** PCR (desnaturar a 95 °C, anelar a 55, estender a 72), eletroforese em agarose (menor corre mais), sequenciamento de Sanger (didesoxinucleotídeos), enzimas de restrição, CRISPR-Cas9.
 
 :::foco Onde aprofundar
-Nelson e Cox, *Princípios de Bioquímica de Lehninger*, capítulo 8 (nucleotídeos e ácidos nucleicos) e capítulos 24 a 27. Berg, Tymoczko e Stryer, capítulo 4. Voet e Voet, capítulos de estrutura de ácidos nucleicos.
+Nelson e Cox, *Princípios de Bioquímica de Lehninger* (8ª edição), capítulo 8 (nucleotídeos e ácidos nucleicos) e capítulos 24 a 27. Berg, Tymoczko e Stryer, capítulo 4. Voet e Voet, capítulos de estrutura de ácidos nucleicos.
 :::
 `;
 
@@ -503,12 +505,12 @@ Também chamados **glicanos**. **Homo**polissacarídeos têm um só monômero; *
 | fígado | síntese de glicogênio, glicólise | quebra de glicogênio, gliconeogênese |
 | músculo e gordura | captação por GLUT4 | – |
 
-**Glicólise** (citosol): glicose → 2 piruvatos, com saldo de **2 ATP e 2 NADH**. Regulação na hexocinase, **fosfofrutocinase-1** e piruvato-cinase. Sem $\ce{O2}$: lactato (músculo) ou etanol (levedura). Com $\ce{O2}$: acetil-CoA, ciclo de Krebs, fosforilação oxidativa. Total de **30 a 32 ATP** por glicose.
+**Glicólise** (citosol): glicose → 2 piruvatos, com saldo de **2 ATP e 2 NADH**. Regulação na hexocinase, **fosfofrutocinase-1** e piruvato-cinase. Sem $\ce{O2}$: lactato (músculo) ou etanol (levedura). Com $\ce{O2}$: acetil-CoA, ciclo de Krebs, fosforilação oxidativa. Total de **30 a 32 ATP** por glicose (livros mais antigos dão 36 a 38).
 
 **Via das pentoses-fosfato:** produz NADPH e ribose-5-fosfato.
 
 :::foco Onde aprofundar
-Nelson e Cox, *Princípios de Bioquímica de Lehninger*, capítulo 7 (carboidratos) e capítulos 14 e 15. Solomons, *Química Orgânica*, capítulo de carboidratos. Voet e Voet, capítulo de açúcares e polissacarídeos.
+Nelson e Cox, *Princípios de Bioquímica de Lehninger* (8ª edição), capítulo 7 (carboidratos) e capítulos 14 e 15. Solomons, *Química Orgânica*, capítulo de carboidratos. Voet e Voet, capítulo de açúcares e polissacarídeos.
 :::
 `;
 
@@ -542,6 +544,8 @@ ACERVO.resumos["4.5"] = String.raw`
 | **α-linolênico** (ω-3) | 18:3(Δ^9,12,15^) | –11 | linhaça |
 | araquidônico (ω-6) | 20:4(Δ^5,8,11,14^) | –49 | animal |
 | EPA (ω-3) | 20:5(Δ^5,8,11,14,17^) | –54 | peixes |
+
+O ponto de fusão dos poli-insaturados varia entre as fontes: linoleico de –12 a –5 °C; α-linolênico de –17 a –11 °C. A **ordem** não muda.
 
 **Essenciais:** linoleico e α-linolênico. Não temos enzimas para inserir duplas além do C9.
 
@@ -633,6 +637,6 @@ O efeito de **uma** dupla *cis* (–57 °C no C18) supera o de vários carbonos.
 **Metabolismo:** a **β-oxidação**, na mitocôndria, corta dois carbonos por vez como acetil-CoA. Palmitato rende cerca de **106 ATP**. No jejum prolongado, o fígado forma **corpos cetônicos**. A **síntese** ocorre no citosol, com NADPH e malonil-CoA.
 
 :::foco Onde aprofundar
-Nelson e Cox, *Princípios de Bioquímica de Lehninger*, capítulos 10 (lipídeos), 11 (membranas), 17 e 21. Voet e Voet, capítulo de lipídeos e membranas. Solomons, *Química Orgânica*, capítulo de lipídeos.
+Nelson e Cox, *Princípios de Bioquímica de Lehninger* (8ª edição), capítulos 10 (lipídeos), 11 (membranas), 17 e 21. Voet e Voet, capítulo de lipídeos e membranas. Solomons, *Química Orgânica*, capítulo de lipídeos.
 :::
 `;

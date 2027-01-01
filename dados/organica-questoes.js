@@ -217,7 +217,7 @@ Ordem: **A > B > C > D**.
 
 **Atalho:** o metila (D) tem de ser o último. Só a alternativa (b) termina em D.`,
 porque: { a: r`Coloca o terciário como o menos estável, abaixo até do metila.`, b: r`**Correta.**`, c: r`Começa pelo metila, o menos estável. É a ordem errada em todos os sentidos.`, d: r`Coloca o metila acima do benzila.`, e: r`Coloca o secundário acima do benzila e do terciário.` },
-ressalva: r`A ordem entre benzila e *terc*-butila é apertada e depende do meio. Em fase gasosa, as medidas de afinidade por hidreto dão ao *terc*-butila uma pequena vantagem. Os livros de graduação costumam agrupar "3º ≈ benzila". A questão se resolve sem esse desempate.`,
+ressalva: r`A ordem entre benzila e *terc*-butila é apertada e depende do meio. Em fase gasosa, as medidas de afinidade por hidreto dão ao *terc*-butila uma pequena vantagem. Os livros divergem: uns agrupam "3º ≈ benzila", e o McMurry (10ª edição, seção 11.5) põe o benzila primário no nível do secundário, **abaixo** do *terc*-butila. A alternativa (b) continua sendo a única com o metila por último, e a questão se resolve sem esse desempate.`,
 guarde: r`Dupla só estabiliza cátion se estiver **vizinha** ao carbono positivo. Com um $\ce{CH2}$ no meio, não conta.` });
 
 Q("2022/1", 8, "3.2", "Cicloexanos dissubstituídos", "cicloalcanos-e-cicloexano", {

@@ -89,7 +89,7 @@ Bureta: o volume gasto vem de **duas** leituras de ±0,02 mL, e o erro é $\sqrt
 
 Se o valor calculado é **maior** que o tabelado, a diferença é significativa. Na ordem correta, faça F antes do t para duas médias, porque F diz se dá para agrupar os desvios.
 
-*Q* crítico a 90%: 0,76 (*n* = 4), 0,64 (*n* = 5), 0,56 (*n* = 6).
+*Q* crítico a 90%: 0,76 (*n* = 4), 0,64 (*n* = 5), 0,56 (*n* = 6). A 95%: 0,83; 0,71; 0,63.
 
 ## Calibração e figuras de mérito
 
@@ -348,7 +348,7 @@ Na equivalência, os dois pares têm o mesmo potencial: $E_{eq} = \dfrac{n_1E_1^
 | Titulante | Semirreação | *E*° (V) | Indicador | Observações |
 |---|---|---|---|---|
 | $\ce{KMnO4}$ | 5 e^–^, a $\ce{Mn^{2+}}$ | 1,51 | ele mesmo (rosa) | $\ce{H2SO4}$; **nunca HCl**; secundário |
-| $\ce{K2Cr2O7}$ | 6 e^–^, a 2 $\ce{Cr^{3+}}$ | 1,36 | difenilamina | **primário**; aceita HCl; usado na DQO |
+| $\ce{K2Cr2O7}$ | 6 e^–^, a 2 $\ce{Cr^{3+}}$ | 1,36 (1,23 a 1,36 nas tabelas) | difenilamina | **primário**; aceita HCl; usado na DQO |
 | $\ce{Ce^{4+}}$ | 1 e^–^ | 1,44 (em $\ce{H2SO4}$) | ferroína | muito estável em ácido |
 | $\ce{I3-}$ | 2 e^–^ | 0,54 | **amido** (azul) | iodimetria, direta |
 | $\ce{Na2S2O3}$ | $\ce{2S2O3^{2-} -> S4O6^{2-}}$ | 0,08 | amido, perto do fim | iodometria, indireta |
@@ -524,7 +524,7 @@ $$E_{cel} = E_{ind} - E_{ref} + E_j \qquad E = E^\circ - \frac{0{,}0592}{n}\log 
 | redox inerte | Pt em $\ce{Fe^{3+}}$/$\ce{Fe^{2+}}$ | razão ox/red | 59/*n* mV |
 | membrana (EIS) | vidro para $\ce{H+}$; $\ce{LaF3}$ para $\ce{F-}$ | íon seletivo | ±59/*z* mV |
 
-**Referências, contra o ENH a 25 °C:** Ag/AgCl saturado, **+0,199 V**; calomelano saturado, **+0,244 V**. Para converter: **$E_{ENH} = E_{medido} + E_{ref}$**.
+**Referências, contra o ENH a 25 °C:** Ag/AgCl saturado, **+0,197 a +0,199 V**, conforme a tabela; calomelano saturado, **+0,244 V**. Para converter: **$E_{ENH} = E_{medido} + E_{ref}$**.
 
 **Eletrodo de vidro combinado:** membrana indicadora e referência no mesmo corpo. $E = K - 0{,}0592\,\text{pH}$. Calibração com dois ou três tampões.
 
