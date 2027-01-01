@@ -226,5 +226,79 @@ function consecutivas(el) {
   f.oninput = d; c.addEventListener("click", ev => { const b = ev.target.closest("[data-r]"); if (b) { f.value = b.dataset.r; d(); } }); d();
 }
 
-return { orbitais, newman, cadeira, decide, anel, pka, gibbs, diatomicas, consecutivas };
+/* ---------- 1.3: curva de titulação ---------- */
+function titula(el) {
+  const c = caixa(el, "Curva de titulação", "25,00 mL de ácido ou base 0,100 mol/L com titulante 0,100 mol/L. Arraste o volume e veja o que existe na solução.");
+  const S = { hcl: ["HCl com NaOH", [-7]], ac: ["Ácido acético com NaOH", [4.76]], fr: ["Ácido muito fraco (pKa 8) com NaOH", [8]], di: ["Ácido diprótico (pKa 3 e 7) com NaOH", [3, 7]], nh: ["Amônia com HCl", [9.25], 1] };
+  const IN = { fe: ["Fenolftaleína", 8.2, 10, "#d6489a"], al: ["Alaranjado de metila", 3.1, 4.4, "#e07b1f"], az: ["Azul de bromotimol", 6, 7.6, "#2f7fd0"] };
+  c.innerHTML = `<form class="i-form">${escolha("s", "Titulação", Object.entries(S).map(([k, v]) => [k, v[0]]), "ac")}${escolha("i", "Indicador", Object.entries(IN).map(([k, v]) => [k, v[0]]), "fe")}</form>
+  <svg viewBox="0 0 560 300" class="i-svg" style="max-height:19rem" role="img" aria-label="pH contra volume de titulante"></svg>${faixa("v", "Volume adicionado (mL):", 0, 60, .5, 12.5)}<p class="i-res" aria-live="polite"></p>`;
+  const f = c.querySelector("form"), rv = c.querySelector("[name=v]");
+  function pH(s, V) { // balanço de carga por bissecção
+    const pk = s[1], base = s[2], Ct = .1 * 25 / (25 + V), Cb = .1 * V / (25 + V); let lo = -1, hi = 15;
+    for (let i = 0; i < 60; i++) {
+      const p = (lo + hi) / 2, h = Math.pow(10, -p), oh = 1e-14 / h; let neg, K = pk.map(x => Math.pow(10, -x));
+      if (pk.length === 1) { const a = K[0] / (h + K[0]); neg = base ? 0 : a * Ct; if (base) { const pos = (1 - a) * Ct; h + pos - oh - Cb > 0 ? lo = p : hi = p; continue; } }
+      else { const D = h * h + h * K[0] + K[0] * K[1]; neg = Ct * (h * K[0] + 2 * K[0] * K[1]) / D; }
+      h + Cb - oh - neg > 0 ? lo = p : hi = p;
+    }
+    return (lo + hi) / 2;
+  }
+  function d() {
+    const s = S[f.s.value], ind = IN[f.i.value], V = +rv.value, di = s[1].length === 2, eq = di ? [25, 50] : [25], e = eixos({ w: 560, h: 300, x: [0, 60], y: [0, 14], tx: [0, 12.5, 25, 37.5, 50], fx: v => num(v, v % 1 ? 1 : 0), ty: [0, 2, 4, 6, 8, 10, 12, 14], nx: "Volume de titulante (mL)", ny: "pH", l: 48 });
+    const p = pH(s, V), pe = pH(s, eq[eq.length - 1]);
+    c.querySelector("[data-o=v]").textContent = num(V, 1);
+    c.querySelector("svg").innerHTML = `<rect x="${e.L}" y="${e.Y(ind[2])}" width="${e.R - e.L}" height="${e.Y(ind[1]) - e.Y(ind[2])}" fill="${ind[3]}" opacity=".22"/>${T(e.R - 4, e.Y((ind[1] + ind[2]) / 2) + 4, "viragem", { a: "end", z: 12 })}` + e.m + eq.map(v => `<path d="M${e.X(v)} ${e.TP}V${e.B}" stroke="currentColor" stroke-dasharray="4 4" opacity=".6"/>` + T(e.X(v) + 5, e.TP + 10, "equivalência", { a: "start", z: 11 })).join("") + e.curva(v => pH(s, v), "var(--area)", 480) + `<circle cx="${e.X(V)}" cy="${e.Y(p)}" r="7" fill="var(--caneta)"/>`;
+    const A = s[2] ? "NH₃" : di ? "H₂A" : f.s.value === "hcl" ? "H⁺" : "HA", B = s[2] ? "NH₄⁺" : di ? "HA⁻" : f.s.value === "hcl" ? "água e sal" : "A⁻";
+    const perto = (a, b) => Math.abs(a - b) < .26; let t;
+    if (V === 0) t = `Só ${A} em água.`;
+    else if (f.s.value === "hcl") t = V < 25 ? `Sobram ${num(2.5 - V * .1, 2)} mmol de H⁺. Não há tampão.` : V === 25 ? "Equivalência: só água e sal, pH 7." : "Excesso de OH⁻.";
+    else if (V === 12.5) t = `<b>Meia titulação:</b> [${A}] = [${B}] e pH = pK${di ? "a1" : "a"}.`;
+    else if (di && V === 37.5) t = "<b>Segunda meia titulação:</b> [HA⁻] = [A²⁻] e pH = pKa2.";
+    else if (V < 25) t = `Região de tampão: ${A} e ${B}.`;
+    else if (V === 25) t = di ? "<b>Primeira equivalência:</b> só HA⁻, anfótero. pH próximo de (pKa1 + pKa2)/2." : `<b>Equivalência:</b> só ${B}, ${s[2] ? "ácido fraco: pH abaixo de 7" : "base fraca: pH acima de 7"}.`;
+    else if (di && V < 50) t = "Segundo tampão: HA⁻ e A²⁻."; else if (di && V === 50) t = "<b>Segunda equivalência:</b> só A²⁻, base fraca.";
+    else t = s[2] ? "Excesso de H⁺." : "Excesso de OH⁻.";
+    const E = eq[eq.length - 1], a = pH(s, E - .5), b = pH(s, E + .5), ok = ind[1] >= Math.min(a, b) - .6 && ind[2] <= Math.max(a, b) + .6 && Math.abs(b - a) > 1.2;
+    c.querySelector(".i-res").innerHTML = `<b>pH = ${num(p, 2)}.</b> ${t}<br>pH na equivalência ${di ? "final " : ""}= ${num(pe, 1)}. ${ind[0]} ${ok ? "<b>serve</b>: vira dentro do salto." : "<b>não serve</b>: " + (Math.abs(b - a) <= 1.2 ? "o salto é pequeno demais." : "vira fora do salto.")}`;
+  }
+  c.addEventListener("input", d); f.onchange = d; f.onsubmit = e => e.preventDefault(); d();
+}
+
+/* ---------- 1.4: Kps e solubilidade ---------- */
+function kps(el) {
+  const c = caixa(el, "Qual sal é mais solúvel?", "Compare dois sais. Kps maior nem sempre significa mais solúvel: a proporção entre os íons conta.");
+  const TP = { "11": ["1:1 (AgCl)", 1, 2, "s²"], "12": ["1:2 ou 2:1 (Ag₂CrO₄)", 4, 3, "4s³"], "13": ["1:3 (Fe(OH)₃)", 27, 4, "27s⁴"], "23": ["2:3 (Bi₂S₃)", 108, 5, "108s⁵"] };
+  const col = (n, t, v) => `<div><p class="i-res" style="margin:0"><b>Sal ${n}</b></p>${escolha("t" + n, "Proporção", Object.entries(TP).map(([k, x]) => [k, x[0]]), t)}${faixa("p" + n, "pKps:", 4, 40, .1, v)}<p class="i-res" data-r="${n}"></p></div>`;
+  c.innerHTML = `<div class="i-duas" style="align-items:start">${col("A", "11", 9.7)}${col("B", "12", 11.95)}</div><svg viewBox="0 0 560 96" class="i-svg" role="img" aria-label="Solubilidades numa escala logarítmica"></svg><p class="i-res" aria-live="polite" data-r="f"></p><div class="i-bts"><button class="bt mini" data-e="11,9.7,12,11.95">AgCl e Ag₂CrO₄</button><button class="bt mini" data-e="11,12,12,12">Mesmo Kps, 2022/1</button><button class="bt mini" data-e="12,11.25,13,38.6">Mg(OH)₂ e Fe(OH)₃</button></div>`;
+  const q = n => c.querySelector(`[name=${n}]`), pot = x => { const e = Math.floor(x), m = Math.pow(10, x - e); return `${num(m, 1)} × 10<sup>${String(e).replace("-", "–")}</sup>`; };
+  const ls = n => { const t = TP[q("t" + n).value]; return (-q("p" + n).value - Math.log10(t[1])) / t[2]; };
+  function d() {
+    const a = ls("A"), b = ls("B"), X = v => 30 + (Math.max(-12, Math.min(0, v)) + 12) / 12 * 500;
+    for (const n of ["A", "B"]) { c.querySelector(`[data-o=p${n}]`).textContent = num(+q("p" + n).value, 1); const t = TP[q("t" + n).value]; c.querySelector(`[data-r=${n}]`).innerHTML = `Kps = ${pot(-q("p" + n).value)} = ${t[3]}<br><b>s = ${pot(ls(n))} mol/L</b>`; }
+    c.querySelector("svg").innerHTML = `<path d="M30 52H530" stroke="currentColor" stroke-width="2"/>` + [-12, -9, -6, -3, 0].map(v => `<path d="M${X(v)} 46v12" stroke="currentColor"/><text x="${X(v)}" y="78" text-anchor="middle" font-size="13" fill="currentColor">10<tspan dy="-5" font-size="10">${String(v).replace("-", "–")}</tspan></text>`).join("") + [[a, "A", "var(--area)", 26], [b, "B", "var(--caneta)", 26]].map(([v, t, k, y], i) => `<circle cx="${X(v)}" cy="52" r="9" fill="${k}"/>` + T(X(v) + (Math.abs(a - b) < .5 ? (i ? 12 : -12) : 0), y, t, { c: k, w: 700, z: 17 })).join("") + T(30, 94, "menos solúvel", { a: "start", z: 12 }) + T(530, 94, "mais solúvel (mol/L)", { a: "end", z: 12 });
+    const r = Math.pow(10, Math.abs(a - b)), pa = +q("pA").value, pb = +q("pB").value, mesmo = q("tA").value === q("tB").value;
+    c.querySelector("[data-r=f]").innerHTML = Math.abs(a - b) < .01 ? "<b>Mesma solubilidade.</b>" : `<b>O sal ${a > b ? "A" : "B"} é ${r < 1000 ? num(r, r < 10 ? 1 : 0) : pot(Math.log10(r))} vezes mais solúvel.</b> ${!mesmo && Math.abs(pa - pb) > .05 && (a > b) !== (pa < pb) ? "E o Kps dele é <b>menor</b>: por isso não se comparam Kps de tipos diferentes." : mesmo ? "Mesmo tipo de sal: aqui dá para comparar os Kps direto." : Math.abs(pa - pb) <= .05 ? "Os Kps são iguais, e a proporção entre os íons fez toda a diferença." : ""}`;
+  }
+  c.addEventListener("input", d); c.addEventListener("change", d); c.addEventListener("click", ev => { const b = ev.target.closest("[data-e]"); if (!b) return; const [a, p, t, r] = b.dataset.e.split(","); q("tA").value = a; q("pA").value = p; q("tB").value = t; q("pB").value = r; d(); }); d();
+}
+
+/* ---------- 1.5: cromatograma ---------- */
+function cromato(el) {
+  const c = caixa(el, "Separe os dois picos", "Mude a eficiência, a seletividade e a retenção, e acompanhe a resolução.");
+  c.innerHTML = `<svg viewBox="0 0 560 250" class="i-svg" role="img" aria-label="Cromatograma simulado"></svg><div class="i-form">${faixa("n", "Pratos teóricos, N:", 2.7, 4.6, .05, 3.5)}${faixa("a", "Seletividade, α:", 1, 1.5, .01, 1.1)}${faixa("k", "Retenção, k₁:", .2, 10, .1, 3)}</div><p class="i-res" aria-live="polite"></p>`;
+  const q = n => +c.querySelector(`[name=${n}]`).value, o = (n, v) => { c.querySelector(`[data-o=${n}]`).textContent = v; };
+  function d() {
+    const N = Math.round(Math.pow(10, q("n")) / 100) * 100, a = q("a"), k1 = q("k"), k2 = k1 * a, t1 = 1 + k1, t2 = 1 + k2, s1 = t1 / Math.sqrt(N), s2 = t2 / Math.sqrt(N), R = (t2 - t1) / (2 * (s1 + s2)), mx = Math.max(t2 + 5 * s2, 2.5);
+    o("n", N.toLocaleString("pt-BR")); o("a", num(a, 2)); o("k", num(k1, 1));
+    const g = (t, m, s, h) => h * Math.exp(-((t - m) ** 2) / (2 * s * s)), h = .9 * s1, f = t => g(t, t1, s1, .9) + g(t, t2, s2, h / s2 * 1) + g(t, 1, Math.max(1 / Math.sqrt(N), mx / 600), .2);
+    const ts = [0, 1, 2, 3, 4, 5, 6, 7].map(i => i * Math.ceil(mx / 7)).filter(v => v <= mx);
+    const e = eixos({ w: 560, h: 250, x: [0, mx], y: [0, 1.15], tx: ts, ty: [], nx: "tempo (em múltiplos do tempo morto)", ny: "sinal", l: 30 });
+    c.querySelector("svg").innerHTML = e.m + e.curva(t => g(t, t1, s1, .9), "var(--caneta)", 900, 'opacity=".45"') + e.curva(t => g(t, t2, s2, h / s2), "var(--certo)", 900, 'opacity=".45"') + e.curva(f, "var(--area)", 1100) + T(e.X(1), e.Y(.26), "tM", { z: 12 });
+    c.querySelector(".i-res").innerHTML = `<b>Resolução = ${num(R, 2)}: ${R >= 1.5 ? "separação completa" : R >= 1 ? "quase separados, cerca de 2% de sobreposição" : R >= .5 ? "picos parcialmente juntos" : "praticamente um pico só"}.</b> ${a < 1.005 ? "Com α = 1, nenhuma coluna separa: os dois compostos se comportam igual." : R >= 1.5 ? "Retenção ou coluna além disso só aumentam o tempo de análise." : k1 < 1 ? "A retenção está baixa: use um eluente mais fraco para aumentar k." : `Para chegar a 1,5 só com N, seriam precisos ${(Math.round(N * (1.5 / R) ** 2 / 100) * 100).toLocaleString("pt-BR")} pratos. Aumentar α costuma ser mais fácil.`}`;
+  }
+  c.addEventListener("input", d); d();
+}
+
+return { orbitais, newman, cadeira, decide, anel, pka, gibbs, diatomicas, consecutivas, titula, kps, cromato };
 })();

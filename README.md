@@ -8,7 +8,7 @@ Material de estudo independente, sem vínculo com a USP. As questões e os gabar
 
 | Área | Questões | Resumo |
 |---|---|---|
-| Química Analítica | em preparação | em preparação |
+| Química Analítica | 47 | completo (1.1 a 1.5) |
 | Química Inorgânica | em preparação | em preparação |
 | Química Orgânica | 47 | completo (3.1 a 3.4) |
 | Bioquímica | em preparação | em preparação |

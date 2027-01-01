@@ -25,7 +25,7 @@ const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&
 function linha(s) {
   const cofre = []; const guarda = h => "\u0001" + (cofre.push(h) - 1) + "\u0002";
   s = s.replace(/\$([^$]+)\$/g, (_, m) => {
-    try { return guarda(katex.renderToString(m, { throwOnError: false, strict: false })); } catch (e) { return guarda(esc(m)); }
+    try { const k = katex.renderToString(m, { throwOnError: false, strict: false }); return guarda(m.length > 42 ? `<span class="longa">${k}</span>` : k); } catch (e) { return guarda(esc(m)); }
   });
   s = esc(s)
     .replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (_, alt, src, leg) => guarda(`<span class="fig"><img data-src="${src}" src="${(window.IMAGENS || {})[src] || src}" alt="${alt.replace(/"/g, "&quot;")}">${leg ? `<span class="leg">${linha(leg)}</span>` : ""}</span>`))
