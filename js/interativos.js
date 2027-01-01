@@ -300,5 +300,86 @@ function cromato(el) {
   c.addEventListener("input", d); d();
 }
 
-return { orbitais, newman, cadeira, decide, anel, pka, gibbs, diatomicas, consecutivas, titula, kps, cromato };
+/* ---------- 2.2: células unitárias em 3D ---------- */
+function celula(el) {
+  const c = caixa(el, "Gire a célula unitária", "Arraste a figura ou use o controle. Marque os vizinhos para ver a coordenação de um íon.");
+  const cfc = [[0, 0, 0], [0, .5, .5], [.5, 0, .5], [.5, .5, 0]], tet = [[.25, .25, .25], [.75, .75, .25], [.75, .25, .75], [.25, .75, .75]], tet2 = [[.75, .75, .75], [.25, .25, .75], [.25, .75, .25], [.75, .25, .25]];
+  const M = {
+    nacl: ["NaCl", cfc, [[.5, .5, .5], [.5, 0, 0], [0, .5, 0], [0, 0, .5]], "Cl⁻", "Na⁺", .5, [.5, .5, .5], "b", "6:6. Cl⁻ em cfc, Na⁺ em todos os interstícios octaédricos. 4 fórmulas por célula."],
+    cscl: ["CsCl", [[0, 0, 0]], [[.5, .5, .5]], "Cl⁻", "Cs⁺", .867, [.5, .5, .5], "b", "8:8. Cl⁻ nos vértices, Cs⁺ no centro do cubo. 1 fórmula por célula. Não é ccc: os íons são diferentes."],
+    zns: ["ZnS (blenda)", cfc, tet, "S²⁻", "Zn²⁺", .434, [.25, .25, .25], "b", "4:4. S²⁻ em cfc, Zn²⁺ em metade dos interstícios tetraédricos. 4 fórmulas por célula."],
+    caf2: ["CaF₂ (fluorita)", cfc, [...tet, ...tet2], "Ca²⁺", "F⁻", .434, [.5, .5, 0], "a", "8:4. Ca²⁺ em cfc, F⁻ em todos os interstícios tetraédricos. Cada Ca²⁺ tem 8 vizinhos, e cada F⁻, 4."]
+  };
+  c.innerHTML = `<div class="i-bts" role="group" aria-label="Estrutura">${Object.entries(M).map(([k, m]) => `<button class="bt mini" data-m="${k}">${m[0]}</button>`).join("")}</div><div class="i-duas"><canvas width="720" height="640" role="img" aria-label="Célula unitária tridimensional"></canvas><div><p class="i-res" aria-live="polite"></p><p class="i-res i-leg"></p><label>Girar<input type="range" min="-180" max="180" value="-24" name="g"></label><label class="i-check"><input type="checkbox" name="v"> Mostrar os vizinhos de um íon</label></div></div>`;
+  const cv = c.querySelector("canvas"), x = cv.getContext("2d"), g = c.querySelector("[name=g]"), vz = c.querySelector("[name=v]"); let k = "nacl", inc = .36;
+  const COR = { a: ["#9fe0c6", "#12604b"], b: ["#ffc98a", "#a8540a"] };
+  const borda = L => { const S = new Map(); L.forEach(p => { for (const i of [0, 1]) for (const j of [0, 1]) for (const l of [0, 1]) { const q = [p[0] + i, p[1] + j, p[2] + l]; if (q.every(v => v <= 1.001)) S.set(q.join(), q); } }); return [...S.values()]; };
+  function d() {
+    const m = M[k], a = g.value * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), ci = Math.cos(inc), si = Math.sin(inc), E = 375, W = cv.width / 2, H = cv.height / 2 - (k === "caf2" && vz.checked ? 45 : 0);
+    const pr = v => { const p = v.map(t => t - .5), X = p[0] * ca - p[1] * sa, Y = p[0] * sa + p[1] * ca, Z = p[2], f = 1 / (1 + (Y * ci - Z * si) * .16); return [W + X * E * f, H - (Z * ci + Y * si) * E * f, -(Y * ci - Z * si), f]; };
+    const I = [], V = [0, 1];
+    for (const i of V) for (const j of V) [[[0, i, j], [1, i, j]], [[i, 0, j], [i, 1, j]], [[i, j, 0], [i, j, 1]]].forEach(([p, q]) => { const A = pr(p), B = pr(q); I.push({ z: (A[2] + B[2]) / 2 - .4, f() { x.strokeStyle = "#8d97ad"; x.lineWidth = 3; x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(B[0], B[1]); x.stroke(); } }); });
+    const A = borda(m[1]), B = borda(m[2]), ce = m[6], vis = m[7] === "b" ? A : B, dist = p => Math.hypot(p[0] - ce[0], p[1] - ce[1], p[2] - ce[2]);
+    let viz = vis.filter(p => Math.abs(dist(p) - m[5]) < .03);
+    if (k === "caf2") { [[.25, .25, -.25], [.25, .75, -.25], [.75, .25, -.25], [.75, .75, -.25]].forEach(p => viz.push(p)); viz = viz.filter((p, i, l) => l.findIndex(q => q.join() === p.join()) === i); }
+    const esf = (p, t, ap) => { const P = pr(p), r = (t === "a" ? 34 : 25) * P[3]; I.push({ z: P[2], f() { x.globalAlpha = ap; const G = x.createRadialGradient(P[0] - r * .35, P[1] - r * .4, r * .1, P[0], P[1], r); G.addColorStop(0, COR[t][0]); G.addColorStop(1, COR[t][1]); x.fillStyle = G; x.beginPath(); x.arc(P[0], P[1], r, 0, 7); x.fill(); x.globalAlpha = 1; } }); };
+    const on = vz.checked, e1 = p => on && !viz.some(q => q.join() === p.join()) && dist(p) > .01;
+    A.forEach(p => esf(p, "a", e1(p) ? .22 : 1)); B.forEach(p => esf(p, "b", e1(p) ? .22 : 1));
+    if (on) { viz.forEach(p => { if (p[2] < 0) esf(p, "b", 1); const P = pr(ce), Q = pr(p); I.push({ z: (P[2] + Q[2]) / 2 - .02, f() { x.strokeStyle = "#c2243f"; x.lineWidth = 7; x.beginPath(); x.moveTo(P[0], P[1]); x.lineTo(Q[0], Q[1]); x.stroke(); } }); }); }
+    x.clearRect(0, 0, cv.width, cv.height); I.sort((p, q) => p.z - q.z).forEach(i => i.f());
+    c.querySelector(".i-res").innerHTML = `<b>${m[0]}: coordenação ${m[8].replace(". ", ".</b> ")}${on ? `<br>Em destaque: ${m[7] === "b" ? m[4] : m[3]} com <b>${viz.length} vizinhos</b>${k === "caf2" ? " (quatro deles na célula de baixo)" : ""}.` : ""}`;
+    c.querySelector(".i-leg").innerHTML = [["a", m[3]], ["b", m[4]]].map(([t, n]) => `<span style="white-space:nowrap;margin-right:1rem"><span style="display:inline-block;width:.9em;height:.9em;border-radius:50%;background:${COR[t][1]};vertical-align:-.1em"></span> ${n}</span>`).join("");
+    c.querySelectorAll("[data-m]").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === k));
+  }
+  c.addEventListener("click", ev => { const b = ev.target.closest("[data-m]"); if (b) { k = b.dataset.m; d(); } }); g.oninput = vz.onchange = d;
+  let o = null; cv.onpointerdown = ev => { o = [ev.clientX, ev.clientY, +g.value, inc]; cv.setPointerCapture(ev.pointerId); };
+  cv.onpointermove = ev => { if (!o) return; g.value = ((o[2] - (ev.clientX - o[0]) * .5 + 180) % 360 + 360) % 360 - 180; inc = Math.max(-1.4, Math.min(1.4, o[3] + (ev.clientY - o[1]) * .008)); d(); };
+  cv.onpointerup = cv.onpointercancel = () => { o = null; }; d();
+}
+
+/* ---------- 2.3: grupo pontual passo a passo ---------- */
+function grupo(el) {
+  const c = caixa(el, "Ache o grupo pontual", "Escolha a molécula e siga as perguntas da árvore.");
+  const M = {
+    "Água": ["C₂ᵥ", ["Linear? Não.", "Vários eixos C₃ ou maiores? Não.", "Eixo principal? <b>C₂</b>, que divide o ângulo H–O–H.", "Dois C₂ perpendiculares? Não.", "Plano σₕ? Não.", "Planos que contêm o eixo? <b>Sim, 2</b>: o da molécula e o perpendicular a ela."], "Polar, aquiral."],
+    "Amônia": ["C₃ᵥ", ["Linear? Não.", "Vários eixos C₃ ou maiores? Não.", "Eixo principal? <b>C₃</b>, pelo N.", "Três C₂ perpendiculares? Não.", "Plano σₕ? Não: o N está só de um lado.", "Planos que contêm o eixo? <b>Sim, 3</b>, um por ligação N–H."], "Polar, aquiral."],
+    "BF₃": ["D₃ₕ", ["Linear? Não.", "Vários eixos C₃ ou maiores? Não, só um.", "Eixo principal? <b>C₃</b>, perpendicular ao plano.", "Três C₂ perpendiculares? <b>Sim</b>, um por ligação B–F. É um grupo D.", "Plano σₕ? <b>Sim</b>, o plano da molécula."], "Apolar, aquiral."],
+    "Metano": ["T<sub>d</sub>", ["Linear? Não.", "Vários eixos C₃ ou maiores? <b>Sim, 4 eixos C₃</b>.", "Centro de inversão? Não.", "Tetraédrico com planos de espelho."], "Apolar, aquiral."],
+    "SF₆": ["O<sub>h</sub>", ["Linear? Não.", "Vários eixos C₃ ou maiores? <b>Sim: 4 C₃ e 3 C₄</b>.", "Centro de inversão? <b>Sim</b>.", "Tem C₄: octaédrico."], "Apolar, aquiral."],
+    "CO₂": ["D<sub>∞h</sub>", ["Linear? <b>Sim</b>.", "Centro de inversão? <b>Sim</b>, no carbono."], "Apolar. IV e Raman se excluem."],
+    "HCN": ["C<sub>∞v</sub>", ["Linear? <b>Sim</b>.", "Centro de inversão? Não."], "Polar."],
+    "XeF₄": ["D₄ₕ", ["Linear? Não.", "Vários eixos C₃ ou maiores? Não.", "Eixo principal? <b>C₄</b>, perpendicular ao plano.", "Quatro C₂ perpendiculares? <b>Sim</b>.", "Plano σₕ? <b>Sim</b>."], "Apolar: os pares livres ficam em cima e embaixo."],
+    "H₂O₂": ["C₂", ["Linear? Não.", "Vários eixos C₃ ou maiores? Não.", "Eixo principal? <b>C₂</b>.", "Dois C₂ perpendiculares? Não.", "Plano σₕ? Não.", "Planos que contêm o eixo? Não: a molécula é torcida."], "Polar e <b>quiral</b>, mas gira rápido demais para separar."],
+    "HOCl": ["Cₛ", ["Linear? Não.", "Vários eixos C₃ ou maiores? Não.", "Algum eixo de rotação? Não.", "Plano de espelho? <b>Sim, 1</b>: o da molécula."], "Polar, aquiral."],
+    "CHFClBr": ["C₁", ["Linear? Não.", "Vários eixos C₃ ou maiores? Não.", "Algum eixo de rotação? Não.", "Plano de espelho? Não.", "Centro de inversão? Não. Só resta a identidade."], "Polar e <b>quiral</b>."]
+  };
+  c.innerHTML = `<div class="i-bts">${Object.keys(M).map(k => `<button class="bt mini" data-k="${k}">${k}</button>`).join("")}</div><div class="i-quadro" aria-live="polite"></div>`;
+  function d(k) { const m = M[k]; c.querySelector(".i-quadro").innerHTML = `<p class="i-grande">${k}: ${m[0]}</p><ol style="margin:.4rem 0">${m[1].map(t => `<li>${t}</li>`).join("")}</ol><p class="i-res">${m[2]}</p>`; c.querySelectorAll("[data-k]").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k)); }
+  c.addEventListener("click", ev => { const b = ev.target.closest("[data-k]"); if (b) d(b.dataset.k); }); d("Água");
+}
+
+/* ---------- 2.5: campo cristalino ---------- */
+function campo(el) {
+  const c = caixa(el, "Preencha os orbitais d", "Escolha o número de elétrons d, a geometria e a força do campo.");
+  const EX = { o: ["", "[Ti(H₂O)₆]³⁺", "[V(H₂O)₆]³⁺", "[Cr(NH₃)₆]³⁺", "[Cr(H₂O)₆]²⁺", "[Mn(H₂O)₆]²⁺", "[Fe(H₂O)₆]²⁺", "[Co(H₂O)₆]²⁺", "[Ni(H₂O)₆]²⁺", "[Cu(H₂O)₆]²⁺", "[Zn(H₂O)₆]²⁺"], b: { 4: "[Cr(CN)₆]⁴⁻", 5: "[Fe(CN)₆]³⁻", 6: "[Co(NH₃)₆]³⁺", 7: "[Co(CN)₆]⁴⁻ (idealizado)" }, t: { 0: "", 5: "[FeCl₄]⁻", 6: "[FeCl₄]²⁻", 7: "[CoCl₄]²⁻", 8: "[NiCl₄]²⁻", 10: "[Zn(NH₃)₄]²⁺" } };
+  c.innerHTML = `${faixa("n", "Elétrons d:", 1, 10, 1, 6)}<div class="i-bts" role="group" aria-label="Campo">${[["a", "Octaédrico, campo fraco"], ["b", "Octaédrico, campo forte"], ["t", "Tetraédrico"]].map(b => `<button class="bt mini" data-g="${b[0]}">${b[1]}</button>`).join("")}</div><div class="i-duas"><svg viewBox="0 0 320 250" class="i-svg" role="img" aria-label="Níveis de energia dos orbitais d"></svg><div class="i-quadro" aria-live="polite"></div></div>`;
+  const r = c.querySelector("[name=n]"); let g = "b";
+  function d() {
+    const n = +r.value, tet = g === "t", lo = tet ? 2 : 3, hi = 5 - lo; let a = 0, b = 0;
+    if (g === "b") { a = Math.min(n, 2 * lo); b = n - a; }
+    else { const L = [lo, hi, lo, hi]; let q = n; [0, 1, 2, 3].forEach(i => { const e = Math.min(q, L[i]); i % 2 ? b += e : a += e; q -= e; }); }
+    const oc = (k, e) => Array.from({ length: k }, (_, i) => e > i ? (e > k + i ? 2 : 1) : 0), O = [oc(lo, a), oc(hi, b)], u = O.flat().filter(v => v === 1).length;
+    const ya = tet ? 168 : 190, yb = tet ? 92 : 60, ym = 130, nv = (L, y, k) => L.map((v, i) => { const X = 175 + (i - (L.length - 1) / 2) * 62; return `<path d="M${X - 24} ${y}h48" stroke="${k}" stroke-width="4"/>` + (v ? `<path d="M${X - (v > 1 ? 7 : 0)} ${y - 5}v-24m-4 7l4-7 4 7" fill="none" stroke="currentColor" stroke-width="2.2"/>` : "") + (v > 1 ? `<path d="M${X + 7} ${y - 29}v24m-4-7l4 7 4-7" fill="none" stroke="currentColor" stroke-width="2.2"/>` : ""); }).join("");
+    c.querySelector("svg").innerHTML = `<path d="M62 ${ym}H300" stroke="currentColor" stroke-dasharray="3 5" opacity=".5"/>` + nv(O[0], ya, "var(--area)") + nv(O[1], yb, "var(--caneta)") + `<path d="M40 ${ya}V${yb}m-5 7l5-7 5 7M35 ${ya - 7}l5 7 5-7" fill="none" stroke="currentColor" stroke-width="1.8"/>` + T(18, ym + 5, tet ? "Δt" : "Δo", { w: 700, z: 15 }) + T(175, ya + 24, tet ? "e" : "t₂g", { c: "var(--area)", w: 700, z: 15 }) + T(175, yb + 24, tet ? "t₂" : "eg", { c: "var(--caneta)", w: 700, z: 15 });
+    const ee = tet ? -.6 * a + .4 * b : -.4 * a + .6 * b, cfg = tet ? `e<sup>${a}</sup> t₂<sup>${b}</sup>` : `t₂g<sup>${a}</sup> eg<sup>${b}</sup>`, mesmo = !tet && (n < 4 || n > 7);
+    const lab = tet ? "em geral lábil" : n === 3 || (g === "b" && n >= 4 && n <= 6) ? "<b>inerte</b>" : n === 8 ? "lábil, um pouco mais lento" : "lábil";
+    const ex = tet ? EX.t[n] : g === "b" && !mesmo ? EX.b[n] : EX.o[n];
+    c.querySelector("[data-o=n]").textContent = n;
+    c.querySelector(".i-quadro").innerHTML = `<p class="i-grande">${cfg}</p><p class="i-res">${tet ? "Spin alto: Δt é pequeno." : mesmo ? "Campo forte e fraco dão a <b>mesma</b> configuração." : g === "b" ? "Spin baixo." : "Spin alto."}</p><dl><dt>Desemparelhados</dt><dd>${u}</dd><dt>Spin total, S</dt><dd>${u % 2 ? num(u / 2, 1) : u / 2}</dd><dt>Multiplicidade</dt><dd>${u + 1}</dd><dt>Momento magnético</dt><dd>${num(Math.sqrt(u * (u + 2)), 2)} MB</dd><dt>EECC</dt><dd>${Math.abs(ee) < .01 ? "0" : num(ee, 1).replace("-", "–") + (tet ? " Δt" : " Δo")}</dd><dt>Troca de ligantes</dt><dd style="font-weight:400">${lab}</dd>${ex ? `<dt>Exemplo</dt><dd>${ex}</dd>` : ""}</dl>`;
+    c.querySelectorAll("[data-g]").forEach(x => x.setAttribute("aria-pressed", x.dataset.g === g));
+  }
+  r.oninput = d; c.addEventListener("click", ev => { const b = ev.target.closest("[data-g]"); if (b) { g = b.dataset.g; d(); } }); d();
+}
+
+return { orbitais, newman, cadeira, decide, anel, pka, gibbs, diatomicas, consecutivas, titula, kps, cromato, celula, grupo, campo };
 })();
