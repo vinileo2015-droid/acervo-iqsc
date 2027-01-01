@@ -16,7 +16,7 @@
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:4.5rem}
-body{margin:0;background:var(--papel);color:var(--tinta);font:400 1.0625rem/1.6 "Atkinson",system-ui,sans-serif}
+body{margin:0;overflow-x:clip;background:var(--papel);color:var(--tinta);font:400 1.0625rem/1.6 "Atkinson",system-ui,sans-serif}
 a{color:var(--caneta);text-underline-offset:.15em}
 h1,h2,h3,h4{line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
 h1{font-size:clamp(1.75rem,4vw,2.5rem);font-weight:800}
