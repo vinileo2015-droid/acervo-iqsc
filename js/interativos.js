@@ -150,5 +150,81 @@ function pka(el) {
   }
   f.onchange = d; d();
 }
-return { orbitais, newman, cadeira, decide, anel, pka };
+/* ---------- apoio para gráficos ---------- */
+const CORES = ["var(--errado)", "var(--caneta)", "var(--certo)", "var(--aviso)"];
+// eixos simples: devolve funções de escala e o desenho da moldura
+function eixos(o) {
+  const L = o.l || 52, R = o.w - 14, TP = 14, B = o.h - 40, X = v => L + (v - o.x[0]) / (o.x[1] - o.x[0]) * (R - L), Y = v => B - (v - o.y[0]) / (o.y[1] - o.y[0]) * (B - TP);
+  const m = `<path d="M${L} ${TP}V${B}H${R}" fill="none" stroke="currentColor" stroke-width="1.5"/>` +
+    (o.tx || []).map(v => `<path d="M${X(v)} ${B}v5" stroke="currentColor"/>` + T(X(v), B + 18, o.fx ? o.fx(v) : v, { z: 12 })).join("") +
+    (o.ty || []).map(v => `<path d="M${L} ${Y(v)}h-5" stroke="currentColor"/>` + T(L - 8, Y(v) + 4, o.fy ? o.fy(v) : v, { z: 12, a: "end" })).join("") +
+    T((L + R) / 2, o.h - 4, o.nx, { z: 13 }) + `<text transform="translate(13 ${(TP + B) / 2}) rotate(-90)" text-anchor="middle" font-size="13" fill="currentColor">${o.ny}</text>`;
+  const curva = (f, c, n, ex) => { const p = []; for (let i = 0; i <= (n || 160); i++) { const v = o.x[0] + (o.x[1] - o.x[0]) * i / (n || 160), y = f(v); if (isFinite(y)) p.push(X(v).toFixed(1) + " " + Y(Math.max(o.y[0], Math.min(o.y[1], y))).toFixed(1)); } return `<path d="M${p.join("L")}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" ${ex || ""}/>`; };
+  return { X, Y, L, R, TP, B, m, curva };
+}
+const faixa = (nome, rot, min, max, passo, val) => `<label>${rot} <output data-o="${nome}"></output><input type="range" name="${nome}" min="${min}" max="${max}" step="${passo}" value="${val}"></label>`;
+const sinal = (x, c) => (x < 0 ? "–" : "+") + num(Math.abs(x), c);
+
+/* ---------- 5.1: ΔG = ΔH – TΔS ---------- */
+function gibbs(el) {
+  const c = caixa(el, "Quando a reação é espontânea?", "Mude ΔH, ΔS e a temperatura. Abaixo da linha do zero, a reação anda sozinha.");
+  c.innerHTML = `<div class="i-bts">${[["Combustão", -200, 100], ["Nunca", 120, -150], ["Só a frio", -90, -200], ["Só a quente", 130, 250]].map(b => `<button class="bt mini" data-h="${b[1]}" data-s="${b[2]}">${b[0]}</button>`).join("")}</div>
+  <div class="i-duas"><svg viewBox="0 0 420 270" class="i-svg" role="img" aria-label="Energia livre contra temperatura"></svg><div>${faixa("h", "ΔH (kJ/mol)", -200, 200, 10, 130)}${faixa("s", "ΔS (J/K·mol)", -300, 300, 10, 250)}${faixa("t", "Temperatura (K)", 100, 1000, 10, 300)}</div></div><p class="i-res" aria-live="polite"></p>`;
+  const q = n => c.querySelector(`[name=${n}]`), o = n => c.querySelector(`[data-o=${n}]`);
+  function d() {
+    const h = +q("h").value, s = +q("s").value, t = +q("t").value, G = x => h - x * s / 1000, g = G(t);
+    o("h").textContent = sinal(h, 0); o("s").textContent = sinal(s, 0); o("t").textContent = t;
+    const e = eixos({ w: 420, h: 270, x: [0, 1000], y: [-400, 400], tx: [0, 250, 500, 750, 1000], ty: [-400, -200, 0, 200, 400], fy: v => String(v).replace("-", "–"), nx: "Temperatura (K)", ny: "ΔG (kJ/mol)", l: 62 });
+    const te = s ? 1000 * h / s : -1;
+    c.querySelector("svg").innerHTML = `<rect x="${e.L}" y="${e.Y(0)}" width="${e.R - e.L}" height="${e.B - e.Y(0)}" fill="var(--certo-f)"/>${e.m}<path d="M${e.L} ${e.Y(0)}H${e.R}" stroke="currentColor" stroke-dasharray="5 4"/>${T(e.R - 6, e.B - 8, "espontânea", { a: "end", z: 13 })}${e.curva(G, "var(--area)", 2)}<path d="M${e.X(t)} ${e.B}V${e.Y(g)}" stroke="var(--caneta)" stroke-dasharray="3 3"/><circle cx="${e.X(t)}" cy="${e.Y(g)}" r="7" fill="var(--caneta)"/>${te > 0 && te < 1000 ? `<circle cx="${e.X(te)}" cy="${e.Y(0)}" r="5" fill="var(--papel)" stroke="currentColor" stroke-width="2"/>` : ""}`;
+    const lk = -g * 1000 / (8.314 * t * 2.302585);
+    c.querySelector(".i-res").innerHTML = `<b>ΔG = ${sinal(h, 0)} – ${t} × (${sinal(s / 1000, 2)}) = ${sinal(g, 0)} kJ/mol: ${Math.abs(g) < .5 ? "equilíbrio" : g < 0 ? "espontânea" : "não espontânea"}.</b> K = 10<sup>${num(lk, 1).replace("-", "–")}</sup>. ${te > 0 ? `Muda de sentido em ${num(te, 0)} K (ΔH/ΔS). ${h > 0 ? "Espontânea só acima disso." : "Espontânea só abaixo disso."}` : h === 0 && s === 0 ? "" : g < 0 ? "Espontânea em qualquer temperatura." : "Não é espontânea em nenhuma temperatura."}`;
+  }
+  c.addEventListener("input", d); c.addEventListener("click", ev => { const b = ev.target.closest("[data-h]"); if (b) { q("h").value = b.dataset.h; q("s").value = b.dataset.s; d(); } }); d();
+}
+
+/* ---------- 5.2: diatômicas ---------- */
+function diatomicas(el) {
+  const c = caixa(el, "Monte o diagrama", "Escolha a molécula e a carga. Os elétrons entram de baixo para cima, um em cada orbital degenerado primeiro.");
+  const M = [["H₂", 2, 1], ["He₂", 4, 1], ["Li₂", 2, 2], ["Be₂", 4, 2], ["B₂", 6, 2], ["C₂", 8, 2], ["N₂", 10, 2], ["O₂", 12, 3], ["F₂", 14, 3], ["Ne₂", 16, 3]];
+  c.innerHTML = `<div class="i-bts" role="group" aria-label="Molécula">${M.map((m, i) => `<button class="bt mini" data-k="${i}">${m[0]}</button>`).join("")}</div><div class="i-bts" role="group" aria-label="Carga">${[[2, "2+"], [1, "1+"], [0, "neutra"], [-1, "1–"], [-2, "2–"]].map(q => `<button class="bt mini" data-q="${q[0]}">${q[1]}</button>`).join("")}</div>
+  <div class="i-duas"><svg viewBox="0 0 320 300" class="i-svg" style="max-height:20rem" role="img" aria-label="Diagrama de orbitais moleculares"></svg><div class="i-quadro" aria-live="polite"></div></div>`;
+  let k = 7, q = 0;
+  function d() {
+    const m = M[k], ne = Math.max(0, m[1] - q);
+    // [rótulo, ligante(+1)/antiligante(-1), nº de orbitais, altura]
+    const O = m[2] === 1 ? [["σ", "1s", 1, 1, 210], ["σ*", "1s", -1, 1, 90]] : m[2] === 2 ? [["σ", "2s", 1, 1, 270], ["σ*", "2s", -1, 1, 222], ["π", "2p", 1, 2, 160], ["σ", "2p", 1, 1, 128], ["π*", "2p", -1, 2, 66], ["σ*", "2p", -1, 1, 26]] : [["σ", "2s", 1, 1, 270], ["σ*", "2s", -1, 1, 222], ["σ", "2p", 1, 1, 164], ["π", "2p", 1, 2, 130], ["π*", "2p", -1, 2, 66], ["σ*", "2p", -1, 1, 26]];
+    let r = ne, L = 0, A = 0, des = 0, g = "";
+    O.forEach(([s, o, b, n, y]) => {
+      const e = Math.min(r, 2 * n); r -= e; b > 0 ? L += e : A += e;
+      const oc = Array.from({ length: n }, (_, i) => e > i ? (e > n + i ? 2 : 1) : 0); des += oc.filter(v => v === 1).length;
+      const cor = b > 0 ? "var(--certo)" : "var(--errado)";
+      oc.forEach((v, i) => { const x = n === 1 ? 150 : 108 + 84 * i; g += `<path d="M${x - 32} ${y}h64" stroke="${cor}" stroke-width="3.5"/>`; if (v > 0) g += `<path d="M${x - (v > 1 ? 8 : 0)} ${y - 4}v-20m-4 6l4-6 4 6" fill="none" stroke="currentColor" stroke-width="2"/>`; if (v > 1) g += `<path d="M${x + 8} ${y - 24}v20m-4-6l4 6 4-6" fill="none" stroke="currentColor" stroke-width="2"/>`; });
+      g += `<text x="246" y="${y + 5}" font-size="15" fill="${cor}" font-weight="700">${s}<tspan font-size="11" dy="4">${o}</tspan></text>`;
+    });
+    c.querySelector("svg").innerHTML = g;
+    const od = (L - A) / 2, nome = m[0] + ({ "2": "²⁺", "1": "⁺", "0": "", "-1": "⁻", "-2": "²⁻" })[q];
+    c.querySelector(".i-quadro").innerHTML = `<p class="i-grande">${nome}</p><p class="i-res">${r > 0 ? "Elétrons demais para esses orbitais." : od > 0 ? `Ligação de ordem <b>${num(od, od % 1 ? 1 : 0)}</b>, ${des ? `<b>paramagnética</b> (${des} elétron${des > 1 ? "s" : ""} desemparelhado${des > 1 ? "s" : ""}).` : "<b>diamagnética</b>."}` : "Ordem zero: a espécie <b>não se mantém unida</b> nesse modelo."}</p><dl><dt>Elétrons de valência</dt><dd>${ne}</dd><dt>Em ligantes</dt><dd>${L}</dd><dt>Em antiligantes</dt><dd>${A}</dd><dt>Conta</dt><dd>(${L} – ${A})/2 = ${num(od, 1)}</dd></dl>`;
+    c.querySelectorAll("[data-k]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.k === k)); c.querySelectorAll("[data-q]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.q === q));
+  }
+  c.addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; if (b.dataset.k) k = +b.dataset.k; if (b.dataset.q) q = +b.dataset.q; d(); }); d();
+}
+
+/* ---------- 5.3: reações consecutivas ---------- */
+function consecutivas(el) {
+  const c = caixa(el, "Quem é a etapa lenta?", "Mude a razão entre as constantes e veja quanto do intermediário B se acumula.");
+  c.innerHTML = `<svg viewBox="0 0 560 280" class="i-svg" role="img" aria-label="Concentrações de A, B e C contra o tempo"></svg>${faixa("r", "Razão k₁/k₂:", -2, 2, .1, 0)}<div class="i-bts">${[[-1.7, "k₁ ≪ k₂"], [0, "k₁ = k₂"], [1.7, "k₁ ≫ k₂"]].map(b => `<button class="bt mini" data-r="${b[0]}">${b[1]}</button>`).join("")}</div><p class="i-res" aria-live="polite"></p>`;
+  const f = c.querySelector("[name=r]");
+  function d() {
+    const z = Math.pow(10, +f.value), lenta = Math.min(1, z), K2 = 1 / lenta, K1 = z / lenta, a = t => Math.exp(-K1 * t), b = t => Math.abs(z - 1) < .03 ? K1 * t * Math.exp(-K1 * t) : K1 / (K2 - K1) * (Math.exp(-K1 * t) - Math.exp(-K2 * t)), cc = t => 1 - a(t) - b(t);
+    const e = eixos({ w: 560, h: 280, x: [0, 6], y: [0, 1], tx: [0, 1, 2, 3, 4, 5, 6], ty: [0, .5, 1], fy: v => num(v, 1), nx: "tempo (em unidades de 1/k da etapa lenta)", ny: "concentração" });
+    const tm = Math.abs(z - 1) < .03 ? 1 / K1 : Math.log(K1 / K2) / (K1 - K2), bm = b(tm);
+    c.querySelector("svg").innerHTML = e.m + e.curva(a, CORES[1], 300) + e.curva(b, CORES[0], 300) + e.curva(cc, CORES[2], 300) + `<circle cx="${e.X(tm)}" cy="${e.Y(bm)}" r="5" fill="${CORES[0]}"/>` + [["A", CORES[1]], ["B", CORES[0]], ["C", CORES[2]]].map(([t, k], i) => `<path d="M${390 + i * 56} 118h20" stroke="${k}" stroke-width="4"/>` + T(420 + i * 56, 123, t, { c: k, w: 700, z: 16 })).join("");
+    c.querySelector("[data-o=r]").textContent = z < 10 ? num(z, z < .1 ? 3 : 2) : num(z, 0);
+    c.querySelector(".i-res").innerHTML = `<b>B chega no máximo a ${num(bm * 100, 0)}% de [A]₀.</b> ` + (z < .2 ? "A primeira etapa é a lenta. B é consumido assim que se forma, e vale a aproximação do estado estacionário: [C] = [A]₀(1 – e<sup>–k₁t</sup>)." : z > 5 ? "A segunda etapa é a lenta. A vira B depressa, B se acumula e C aparece no ritmo de k₂." : "As duas etapas têm velocidades parecidas: nenhuma simplificação serve, e é preciso usar a solução completa.");
+  }
+  f.oninput = d; c.addEventListener("click", ev => { const b = ev.target.closest("[data-r]"); if (b) { f.value = b.dataset.r; d(); } }); d();
+}
+
+return { orbitais, newman, cadeira, decide, anel, pka, gibbs, diatomicas, consecutivas };
 })();

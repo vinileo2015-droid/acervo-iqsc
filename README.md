@@ -8,10 +8,17 @@ Material de estudo independente, sem vínculo com a USP. As questões e os gabar
 
 | Área | Questões | Resumo |
 |---|---|---|
+| Química Analítica | em preparação | em preparação |
+| Química Inorgânica | em preparação | em preparação |
 | Química Orgânica | 47 | completo (3.1 a 3.4) |
-| Físico-Química, Analítica, Inorgânica, Bioquímica | em preparação | em preparação |
+| Bioquímica | em preparação | em preparação |
+| Físico-Química | 55 | completo (5.1 a 5.3) |
 
 Provas usadas: 2021/1 (A), 2022/1 (V), 2024/1 (A), 2025/1 e 2026/2.
+
+## Gabarito oficial e questões anuladas
+
+Quando a letra publicada pelo IQSC contradiz a química, o campo `oficial` guarda a letra publicada e `correta` guarda a resposta certa. A plataforma mostra as duas e explica a diferença. Questões anuladas têm `anulada: true`. Casos discutíveis seguem o gabarito oficial e trazem uma ressalva.
 
 ## Publicar no GitHub Pages
 
@@ -23,7 +30,7 @@ Em **Settings > Pages**, escolha **Deploy from a branch**, ramo `main`, pasta `/
 - `dados/*-questoes.js`: uma chamada `Q(...)` por questão, com enunciado, alternativas, resposta e resolução.
 - `dados/*-resumo.js`: resumos em markdown simples. Fórmulas químicas em `$\ce{H2SO4}$`.
 - `js/interativos.js`: partes interativas. No resumo, use uma linha `[[interativo:nome]]`.
-- `img/`: figuras recortadas das provas (`2021-q04...`), esquemas (`r-`), mecanismos (`m-`), orbitais e mapas de potencial (`x-`) e capas (`h-`).
+- `img/<área>/`: figuras recortadas das provas (`2021-q04...`), esquemas (`r-`), mecanismos (`m-`), orbitais e mapas de potencial (`x-`) e capas (`h-`).
 
 Os orbitais e os mapas de potencial eletrostático foram calculados com PySCF (B3LYP/6-31G\*; ânions com 6-31+G\*) e renderizados com PyVista.
 

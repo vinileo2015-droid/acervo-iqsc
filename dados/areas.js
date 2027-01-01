@@ -7,7 +7,10 @@ window.ACERVO = {
     "3.1": { img: "img/organica/h-31.webp", frase: "Hibridização, ressonância e aromaticidade: a base para prever onde estão os elétrons.", alt: "Orbital molecular π de menor energia do benzeno, com um lóbulo contínuo acima e outro abaixo do anel", leg: "Orbital π de menor energia do benzeno, calculado (B3LYP/6-31G*)." },
     "3.2": { img: "img/organica/h-32.webp", frase: "Como as moléculas giram, se dobram e se distinguem de suas imagens no espelho.", alt: "Dois enantiômeros do bromoclorofluorometano separados por um plano de espelho", leg: "Bromoclorofluorometano e sua imagem no espelho: não se sobrepõem." },
     "3.3": { img: "img/organica/h-33.webp", frase: "Uma função por seção: quem ataca, quem é atacado, qual produto sai e por quê.", alt: "Orbital antiligante sigma estrela do clorometano, com lóbulo atrás do carbono", leg: "LUMO do clorometano, calculado (B3LYP/6-31G*). O lóbulo à esquerda é a porta de entrada do nucleófilo na S<sub>N</sub>2." },
-    "3.4": { img: "img/organica/h-34.webp", frase: "Acidez é estabilidade da base conjugada. Quase toda questão da banca se resolve com essa frase.", alt: "Mapa de potencial eletrostático do acetato, com a carga negativa dividida entre dois oxigênios", leg: "Potencial eletrostático do acetato, calculado (B3LYP/6-31+G*): a carga se divide entre dois oxigênios." }
+    "3.4": { img: "img/organica/h-34.webp", frase: "Acidez é estabilidade da base conjugada. Quase toda questão da banca se resolve com essa frase.", alt: "Mapa de potencial eletrostático do acetato, com a carga negativa dividida entre dois oxigênios", leg: "Potencial eletrostático do acetato, calculado (B3LYP/6-31+G*): a carga se divide entre dois oxigênios." },
+    "5.1": { img: "img/fisico/h-51.webp", frase: "Calor, entropia, energia livre e equilíbrio: o tópico mais cobrado da área.", alt: "Superfície tridimensional de pressão, volume e temperatura de um gás de van der Waals, com isotermas e a região de duas fases", leg: "Pressão, volume e temperatura de um fluido de van der Waals. Dentro da curva branca, líquido e vapor coexistem; no topo, o ponto crítico." },
+    "5.2": { img: "img/fisico/h-52.webp", frase: "Do fóton ao diagrama de orbitais moleculares, e como a luz revela a molécula.", alt: "Orbital 3d z2, com dois lóbulos no eixo vertical e um anel no plano", leg: "Orbital 3d<sub>z²</sub> do hidrogênio, calculado. Vermelho e azul são fases opostas." },
+    "5.3": { img: "img/fisico/h-53.webp", frase: "Quão rápido, por qual caminho e com qual barreira.", alt: "Superfície de energia potencial com dois vales ligados por um ponto de sela", leg: "Energia da reação H + H<sub>2</sub> (modelo LEPS). A linha branca é o caminho da reação; o ponto amarelo, o estado de transição." }
   },
   areas: [
     { id: 1, nome: "Química Analítica", topicos: {
@@ -39,3 +42,6 @@ window.ACERVO = {
       "5.3": "Cinética química, dinâmica de soluções e líquidos" } }
   ]
 };
+/* Molde das questões: ACERVO.Q(área) devolve a função usada nos arquivos dados/*-questoes.js.
+   Campos extras: oficial (letra do gabarito publicado, quando difere da resposta correta) e anulada (true). */
+ACERVO.Q = area => (prova, n, topico, assunto, ancora, d) => ACERVO.questoes.push(Object.assign({ id: prova.replace("/", "-") + "-q" + String(n).padStart(2, "0"), area, prova, n, topico, assunto, ancora }, d));

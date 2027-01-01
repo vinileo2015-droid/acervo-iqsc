@@ -1,6 +1,8 @@
 (function () {
 "use strict";
 const A = window.ACERVO, $ = s => document.querySelector(s), main = $("#conteudo");
+/* ordem de apresentação: por área, tópico e prova */
+A.questoes.sort((a, b) => a.area - b.area || a.topico.localeCompare(b.topico) || a.prova.localeCompare(b.prova) || a.n - b.n);
 const porId = Object.fromEntries(A.questoes.map(q => [q.id, q]));
 const LETRAS = ["a", "b", "c", "d", "e"];
 
@@ -156,7 +158,7 @@ function estudar() {
   const resp = feita && ant ? ant : null;
   pagina(`<div class="questao"><section aria-label="Questão">
   <a class="volta" href="${s.volta}">Sair de ${esc(s.titulo)}</a>
-  <div class="q-topo"><div class="q-fonte">${fonte(q)}<span>${q.topico} ${q.assunto}</span></div>
+  <div class="q-topo"><div class="q-fonte">${fonte(q)}${q.anulada ? ' <em class="anulada">anulada pelo IQSC</em>' : ""}<span>${q.topico} ${q.assunto}</span></div>
   <button class="bt mini" id="marca" aria-pressed="${!!E.m[q.id]}">${E.m[q.id] ? "Marcada para rever" : "Marcar para rever"}</button></div>
   <div class="enunciado rico">${md(q.enunciado)}</div>
   <ul class="alts">${LETRAS.filter(x => q.alt[x] !== undefined).map(x => {
@@ -169,7 +171,7 @@ function estudar() {
   <aside class="painel"><details ${innerWidth > 960 ? "open" : ""}><summary>Questão ${s.i + 1} de ${s.ids.length}</summary><ol>${s.ids.map((id, i) => `<li><button class="${s.feitas[id] ? estado(id) : ""}" data-ir="${i}" ${i === s.i ? 'aria-current="true"' : ""} aria-label="Ir para a questão ${i + 1}">${i + 1}</button></li>`).join("")}</ol></details></aside></div>`, q.area);
 }
 function depois(q, r) {
-  return `<div class="veredito ${r.ok ? "ok" : "no"}" role="status">${r.ok ? "Você acertou." : `Você marcou ${r.a.toUpperCase()}. A resposta correta é ${q.correta.toUpperCase()}.`}<small>${linha(q.curta)}</small></div>
+  return `<div class="veredito ${r.ok ? "ok" : "no"}" role="status">${r.ok ? "Você acertou." : `Você marcou ${r.a.toUpperCase()}. A resposta correta é ${q.correta.toUpperCase()}.`}<small>${linha(q.curta)}</small></div>${q.anulada || q.oficial ? `<div class="nota aviso oficial">${q.anulada ? `<b>Questão anulada no gabarito oficial</b><p>O IQSC não publicou resposta. Aqui vale a alternativa ${q.correta.toUpperCase()}, pelo motivo explicado na resolução.</p>` : `<b>O gabarito oficial traz a letra ${q.oficial.toUpperCase()}</b><p>Aqui vale a alternativa ${q.correta.toUpperCase()}, que é a resposta correta pela química. A resolução explica a diferença.</p>`}</div>` : ""}
   <div class="acoes"><button class="bt cheio" id="verres" aria-expanded="false">Ver resolução detalhada</button><button class="bt" id="denovo">Responder de novo</button><a class="bt" href="#/resumo/${q.topico}${q.ancora ? "/" + q.ancora : ""}">Ler o resumo</a></div><div id="res" hidden></div>`;
 }
 function resolucao(q) {
@@ -202,7 +204,7 @@ function revisao() {
   const grupos = l => A.areas.map(a => { const x = l.filter(q => q.area === a.id); return x.length ? `<div data-area="${a.id}"><h3 style="color:var(--area);margin-top:1rem">${a.nome}</h3>${listaErros(x)}</div>` : ""; }).join("");
   pagina(`<h1>Revisão</h1><p class="lide">Uma questão sai da lista de erros quando você acerta ao refazê-la.</p>
   <h2>${err.length ? plural(err.length, "questão para corrigir", "questões para corrigir") : "Nenhum erro pendente"}</h2>
-  ${err.length ? `<div class="acoes" style="margin-top:.75rem"><button class="bt cheio" id="rerr">Refazer ${err.length === 1 ? "a questão" : "as " + err.length + " questões"}</button></div>${grupos(err)}` : `<p class="vazio">As questões que você errar aparecem aqui, separadas por área. <a href="#/area/3">Responder questões de Orgânica</a></p>`}
+  ${err.length ? `<div class="acoes" style="margin-top:.75rem"><button class="bt cheio" id="rerr">Refazer ${err.length === 1 ? "a questão" : "as " + err.length + " questões"}</button></div>${grupos(err)}` : `<p class="vazio">As questões que você errar aparecem aqui, separadas por área. <a href="#/">Escolher uma área</a></p>`}
   ${mar.length ? `<h2 style="margin-top:2rem">Marcadas para rever</h2><div class="acoes" style="margin-top:.75rem"><button class="bt" id="rmar">Responder ${plural(mar.length, "marcada", "marcadas")}</button></div>${grupos(mar)}` : ""}
   ${cor.length ? `<h2 style="margin-top:2rem">Já corrigidas</h2><p class="placar">Você errou antes e acertou depois.</p>${grupos(cor)}` : ""}
   <h2 style="margin-top:2.5rem">Suas respostas salvas</h2><p class="lide">${semDisco ? "Este navegador não está deixando salvar. Saia do modo anônimo ou guarde uma cópia antes de fechar." : "Elas ficam só neste navegador. Para usar em outro aparelho, guarde uma cópia aqui e abra o arquivo lá."}</p>

@@ -2,7 +2,7 @@
    Q(prova, número, tópico, assunto, seção do resumo, { enunciado, alt, correta, curta, pede, passos, porque, ressalva, guarde }) */
 (function () {
 const r = String.raw;
-const Q = (prova, n, topico, assunto, ancora, d) => ACERVO.questoes.push(Object.assign({ id: prova.replace("/", "-") + "-q" + String(n).padStart(2, "0"), area: 3, prova, n, topico, assunto, ancora }, d));
+const Q = ACERVO.Q(3);
 const F = "img/organica/";
 
 /* ==================== 2021/1 ==================== */
@@ -840,6 +840,4 @@ passos: r`1. **Visualize a metila axial.** Ela aponta na vertical, paralela aos 
 porque: { a: r`Verdadeira. Sem tensão angular nem torcional relevante (os ângulos reais são de cerca de 111°).`, b: r`Verdadeira. É só rotação em torno de ligações σ.`, c: r`Verdadeira. Valor A acima de 20 kJ/mol: mais de 99,9% equatorial.`, d: r`Aceita como verdadeira. Com rigor, a meia-cadeira é **estado de transição**, e o intermediário é o bote torcido.`, e: r`**É a resposta**, por ser falsa.` },
 guarde: r`**Axial** sofre 1,3-diaxial; **equatorial** não sofre. Um $\ce{CH3}$ axial custa 7,3 kJ/mol, o que dá 95:5.` });
 
-/* ordem de apresentação: por tópico, depois por prova */
-ACERVO.questoes.sort((a, b) => a.area - b.area || a.topico.localeCompare(b.topico) || a.prova.localeCompare(b.prova) || a.n - b.n);
 })();
