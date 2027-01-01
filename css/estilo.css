@@ -178,6 +178,7 @@ sub,sup{line-height:0}
   .leitura{grid-template-columns:minmax(0,1fr);gap:1rem}.indice{position:static;max-height:none}
 }
 @media (max-width:40rem){
+  html{scroll-padding-top:6.5rem}
   body{font-size:1rem}main{padding-top:1.25rem}
   .topo>div{flex-direction:column;align-items:stretch;gap:.3rem}.topo nav{margin-left:0}
   .cartao>li{grid-template-columns:2.2rem minmax(0,1fr)}.cartao .acoes{grid-column:2;justify-content:flex-start}.tira{grid-column:1/-1}
