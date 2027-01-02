@@ -1,5 +1,7 @@
 # Acervo IQSC
 
+## ▶ [Abrir a plataforma](https://vinileo2015-droid.github.io/acervo-iqsc/)
+
 Plataforma de estudo com questões de provas anteriores da Pós-Graduação em Química do IQSC/USP, separadas pelas áreas e pelos tópicos do edital. Cada questão tem resolução detalhada, e cada tópico tem um resumo.
 
 Material de estudo independente, sem vínculo com a USP. As questões e os gabaritos são do IQSC/USP. As resoluções e os resumos não são oficiais.
